@@ -1,959 +1,1868 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HKDSE 旅遊與款待科：住宿酒店產品與分類評級 互動學習平台</title>
+    <title>御櫻亭 · 紫禁櫻山 3D 互動畫卷</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: {
-                            800: '#0f172a',
-                            900: '#0b1329',
-                            950: '#050b18',
-                        },
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
-                        }
-                    }
-                }
-            }
+    <!-- Classical Chinese Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Three.js ES Modules Importmap -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
         }
+    }
     </script>
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        html {
-            scroll-behavior: smooth;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
         }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", "微軟正黑體", sans-serif;
-            background-color: #f8fafc;
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #09101d;
+            font-family: 'Noto Serif TC', serif;
         }
-        .nav-btn.active {
-            border-bottom: 3px solid #3b82f6;
-            color: #ffffff;
-            font-weight: 700;
-            background-color: rgba(255, 255, 255, 0.1);
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
         }
-        .quiz-option {
-            transition: all 0.2s ease-in-out;
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* Vertical Classical Calligraphy */
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.35em;
+        }
+
+        /* Imperial Vermilion Seal */
+        .seal-stamp {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            border: 1.5px solid #dc2626;
+            color: #fff7ed;
+            background: rgba(185, 28, 28, 0.88);
+            box-shadow: 0 2px 12px rgba(185, 28, 28, 0.45);
+            letter-spacing: 0.12em;
+        }
+
+        /* Ink-Glass Panel with Imperial Gold Border */
+        .ink-glass {
+            background: rgba(13, 19, 31, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(217, 179, 108, 0.28);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 185, 0.08);
+        }
+
+        .imperial-btn {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(217, 179, 108, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .imperial-btn:hover {
+            background: rgba(217, 179, 108, 0.16);
+            border-color: rgba(245, 208, 132, 0.55);
+            color: #fef3c7;
+        }
+        .imperial-btn.active {
+            background: linear-gradient(135deg, rgba(185, 28, 28, 0.82), rgba(140, 22, 22, 0.88));
+            border-color: rgba(251, 191, 36, 0.72);
+            color: #fffbeb;
+            box-shadow: 0 0 14px rgba(185, 28, 28, 0.45);
+        }
+
+        /* Custom Gold Range Slider */
+        input[type="range"].gold-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(217, 179, 108, 0.25);
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].gold-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid #fef3c7;
             cursor: pointer;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
         }
-        .quiz-option:hover:not(.disabled) {
-            transform: translateY(-2px);
-            border-color: #2563eb;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
-            background-color: #eff6ff;
+
+        /* Custom Scrollbar for Panel */
+        .panel-scroll::-webkit-scrollbar {
+            width: 4px;
         }
-        .correct-opt {
-            background-color: #d1fae5 !important;
-            border-color: #10b981 !important;
-            color: #065f46 !important;
-            font-weight: 700;
+        .panel-scroll::-webkit-scrollbar-thumb {
+            background: rgba(217, 179, 108, 0.35);
+            border-radius: 4px;
         }
-        .incorrect-opt {
-            background-color: #fee2e2 !important;
-            border-color: #ef4444 !important;
-            color: #991b1b !important;
+
+        /* Toast Animation */
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -8px); }
         }
-        .disabled {
-            cursor: not-allowed;
-            opacity: 0.9;
+        .toast-anim {
+            animation: fadeUp 2.6s ease forwards;
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col justify-between">
+<body class="text-stone-100">
 
-    <!-- NAVIGATION & HEADER -->
-    <header class="bg-gradient-to-r from-navy-950 via-brand-900 to-navy-900 text-white shadow-xl sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
-                <div class="flex items-center space-x-3">
-                    <div class="bg-gradient-to-br from-brand-500 to-indigo-600 p-3 rounded-2xl shadow-lg ring-2 ring-white/20">
-                        <i class="fa-solid fa-hotel text-2xl text-white"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
-                            HKDSE 旅遊與款待科 (THS) Masterclass
-                        </h1>
-                        <p class="text-xs sm:text-sm text-brand-100/90 font-medium">住宿界別：酒店產品服務與分類評級系統 考評速成特訓</p>
-                    </div>
+    <!-- 3D WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Top-Right Vertical Title & Imperial Seal -->
+    <div class="fixed top-6 right-6 z-20 pointer-events-none flex flex-row-reverse items-start gap-3">
+        <h1 class="vertical-text text-3xl sm:text-4xl font-bold text-amber-50 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+            御櫻亭
+        </h1>
+        <div class="flex flex-col items-center gap-3 mt-1">
+            <span class="seal-stamp text-xs font-bold px-1 py-1.5 rounded-sm">
+                紫禁
+            </span>
+            <p class="vertical-text text-xs text-amber-100/85 tracking-widest drop-shadow">
+                重簷琉璃 · 櫻山落雪
+            </p>
+        </div>
+    </div>
+
+    <!-- Top-Left Collapsible Imperial Control Panel -->
+    <div class="fixed top-5 left-5 z-20 w-[268px] sm:w-[292px]">
+        <button id="toggle-panel-btn"
+            class="ink-glass rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 w-full text-sm font-semibold text-amber-100 hover:bg-amber-900/20 transition cursor-pointer">
+            <span class="flex items-center gap-2">
+                <span class="text-amber-400">❖</span>
+                <span>雅境控制面板</span>
+            </span>
+            <svg id="panel-chevron" class="w-4 h-4 text-amber-200/80 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </button>
+
+        <div id="panel-body" class="ink-glass panel-scroll rounded-xl mt-2 p-3.5 space-y-3.5 max-h-[calc(100vh-120px)] overflow-y-auto transition-all duration-300">
+            <!-- Atmosphere Presets -->
+            <div>
+                <div class="text-xs text-amber-200/80 mb-2 flex items-center justify-between">
+                    <span>天色意境</span>
+                    <span id="current-mood-label" class="text-amber-300 font-semibold">月夜櫻雪</span>
                 </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-preset="night" class="preset-btn imperial-btn active rounded-lg py-1.5 px-1 text-xs text-center cursor-pointer">月夜櫻雪</button>
+                    <button data-preset="sunset" class="preset-btn imperial-btn rounded-lg py-1.5 px-1 text-xs text-center cursor-pointer">霞光御苑</button>
+                    <button data-preset="morning" class="preset-btn imperial-btn rounded-lg py-1.5 px-1 text-xs text-center cursor-pointer">煙雨晴櫻</button>
+                </div>
+            </div>
 
-                <!-- QUICK NAVIGATION LINKS -->
-                <nav class="flex bg-slate-900/80 backdrop-blur-md p-1.5 rounded-xl border border-white/10 w-full lg:w-auto justify-center overflow-x-auto text-xs sm:text-sm">
-                    <a href="#section-lesson1" class="px-3.5 py-2 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-book text-brand-400"></i> 第一課：酒店產品
-                    </a>
-                    <a href="#section-lesson2" class="px-3.5 py-2 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-layer-group text-indigo-400"></i> 第二課：分類與評級
-                    </a>
-                    <a href="#section-mc" class="px-3.5 py-2 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-list-check text-emerald-400"></i> MC 模擬測驗
-                    </a>
-                    <a href="#section-essay" class="px-3.5 py-2 rounded-lg font-medium text-slate-200 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-pen-nib text-amber-400"></i> 結構題與個案
-                    </a>
-                </nav>
+            <div class="h-px bg-amber-200/15"></div>
+
+            <!-- Camera View Presets -->
+            <div>
+                <div class="text-xs text-amber-200/80 mb-2">賞景視角</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-cam="overview" class="cam-btn imperial-btn active rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">全景覽勝</button>
+                    <button data-cam="pavilion" class="cam-btn imperial-btn rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">御亭精賞</button>
+                    <button data-cam="mountain" class="cam-btn imperial-btn rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">櫻山仰望</button>
+                    <button data-cam="bridge" class="cam-btn imperial-btn rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">橋畔賞燈</button>
+                </div>
+            </div>
+
+            <div class="h-px bg-amber-200/15"></div>
+
+            <!-- Sakura Density & Wind Sliders -->
+            <div class="space-y-2.5">
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-amber-200/80">落櫻密度</span>
+                        <span id="sakura-density-label" class="text-pink-300">漫天櫻雪 (4200)</span>
+                    </div>
+                    <input id="slider-density" type="range" min="800" max="5500" step="100" value="4200" class="gold-slider">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-amber-200/80">山風風力</span>
+                        <span id="wind-speed-label" class="text-amber-200">微風拂面</span>
+                    </div>
+                    <input id="slider-wind" type="range" min="0.2" max="2.8" step="0.1" value="1.0" class="gold-slider">
+                </div>
+            </div>
+
+            <div class="h-px bg-amber-200/15"></div>
+
+            <!-- Interactive Action Buttons -->
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-lantern" class="imperial-btn rounded-lg py-2 px-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer text-amber-100">
+                    <span>🏮</span><span>放河燈</span>
+                </button>
+                <button id="btn-autorotate" class="imperial-btn rounded-lg py-2 px-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🔄</span><span>自動環視</span>
+                </button>
+                <button id="btn-reset" class="imperial-btn col-span-2 rounded-lg py-1.5 px-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🧭</span><span>重置初始視角</span>
+                </button>
             </div>
         </div>
-    </header>
+    </div>
 
-    <!-- MAIN CONTAINER -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-12">
-
-        <!-- SECTION 1: LESSON 1 NOTES -->
-        <section id="section-lesson1" class="scroll-mt-24 space-y-6">
-            
-            <!-- Banner -->
-            <div class="bg-gradient-to-r from-brand-900 to-indigo-900 text-white p-6 sm:p-8 rounded-3xl shadow-lg border border-brand-700/50 relative overflow-hidden">
-                <div class="absolute -right-10 -bottom-10 opacity-10 text-white pointer-events-none">
-                    <i class="fa-solid fa-bed text-9xl"></i>
-                </div>
-                <div class="relative z-10 space-y-2">
-                    <span class="bg-brand-500/30 text-brand-200 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-brand-400/30">HKDSE THS 核心單元 1</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold">第一課：住宿酒店產品與服務 (Hotel Products & Services)</h2>
-                    <p class="text-sm text-brand-100/90 leading-relaxed max-w-4xl">
-                        款待業產品屬於「有形產品」與「無形服務」的組合體。考生必須熟記四大核心特性（尤其是**差異性**與**不可儲存性**），並能運用於酒店收益管理及服務品質控制情境中。
-                    </p>
-                </div>
-            </div>
-
-            <!-- 1.1 Four Characteristics -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-4">
-                    <i class="fa-solid fa-shapes text-brand-600"></i> 1. 款待業產品的核心四大特性 (Four Characteristics)
-                </h3>
-
-                <!-- Concept Alert Box -->
-                <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-amber-900 space-y-1">
-                    <div class="font-bold flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> DSE 考評專用術語提示：
-                    </div>
-                    <p>
-                        HKDSE 官方指引中，第四項特性已統一規範命名為<strong>「差異性」（Variability / Heterogeneity）</strong>，切勿使用「異質性」或「不穩定性」等非標準譯名，以免扣分。
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition">
-                        <div class="flex items-center gap-3 mb-2">
-                            <span class="bg-brand-100 text-brand-800 p-2 rounded-lg font-bold text-sm">01</span>
-                            <h4 class="font-bold text-slate-900 text-base">無形性 (Intangibility)</h4>
-                        </div>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            賓客在購買或入住前，無法觸摸、測試或試用服務內容（例如：住宿舒適度、安全感與精神放鬆）。酒店需透過高質感實體裝潢、前線人員專業儀容及良好品牌聲譽，將無形服務「實體化 (Physical Evidence)」。
-                        </p>
-                    </div>
-
-                    <div class="p-5 rounded-2xl bg-amber-50/50 border border-amber-200/80 hover:border-amber-300 transition">
-                        <div class="flex items-center gap-3 mb-2">
-                            <span class="bg-amber-100 text-amber-800 p-2 rounded-lg font-bold text-sm">02</span>
-                            <h4 class="font-bold text-slate-900 text-base">不可儲存性 (Perishability)</h4>
-                        </div>
-                        <p class="text-sm text-slate-700 leading-relaxed">
-                            客房價值具備極高的時間敏感度。當晚未租出的客房，其潛在房租收益將<strong>永久消失</strong>，絕不能累積到次日銷售。因此，酒店必須推行「收益管理（Yield Management）」以彈性調整房價。
-                        </p>
-                    </div>
-
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition">
-                        <div class="flex items-center gap-3 mb-2">
-                            <span class="bg-brand-100 text-brand-800 p-2 rounded-lg font-bold text-sm">03</span>
-                            <h4 class="font-bold text-slate-900 text-base">不可分割性 (Inseparability)</h4>
-                        </div>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            服務的「生產」與「消費」同時發生。當前台人員辦理 Check-in 或房務員打掃時，賓客即在現場即時體驗與消費該服務。前線員工的言行舉止直接代表產品品質。
-                        </p>
-                    </div>
-
-                    <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 hover:border-indigo-300 transition">
-                        <div class="flex items-center gap-3 mb-2">
-                            <span class="bg-indigo-100 text-indigo-800 p-2 rounded-lg font-bold text-sm">04</span>
-                            <h4 class="font-bold text-slate-900 text-base">差異性 (Variability / Heterogeneity)</h4>
-                        </div>
-                        <p class="text-sm text-slate-700 leading-relaxed">
-                            即使在同一家酒店，服務質素亦會因**服務提供者（員工體力、情緒）、消費時間及不同賓客的需求互動**而產生差異。酒店需建立嚴格的「標準作業程序（SOP）」與定期培訓，以確保服務品質穩定一致。
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 1.2 Room Types -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-4">
-                    <i class="fa-solid fa-bed text-brand-600"></i> 2. 客房類型 (Room Types Classification)
-                </h3>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
-                        <thead class="bg-slate-100 text-slate-800 font-bold">
-                            <tr>
-                                <th class="p-3.5 border border-slate-200">客房類型</th>
-                                <th class="p-3.5 border border-slate-200">床位與空間配置特徵</th>
-                                <th class="p-3.5 border border-slate-200">主要目標客源 (Target Market)</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-slate-700">
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200">單人房 (Single Room)</td><td class="p-3.5 border border-slate-200">一張單人床，精簡空間設計</td><td class="p-3.5 border border-slate-200">獨行旅客、個人商務客</td></tr>
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200">雙人大床房 (Double Room)</td><td class="p-3.5 border border-slate-200">一張雙人特大或大床 (King/Queen Size)</td><td class="p-3.5 border border-slate-200">情侶、夫妻旅客</td></tr>
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200">雙人雙床房 (Twin Room)</td><td class="p-3.5 border border-slate-200">兩張獨立單人床</td><td class="p-3.5 border border-slate-200">同行朋友、同事、旅遊團旅客</td></tr>
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200">三人 / 家庭房 (Triple / Family Room)</td><td class="p-3.5 border border-slate-200">三張單人床或一張大床加一張單人床</td><td class="p-3.5 border border-slate-200">小型家庭、三人同遊者</td></tr>
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200">套房 (Suite)</td><td class="p-3.5 border border-slate-200">起居室 (Living Room) 與睡房有實體牆壁分隔</td><td class="p-3.5 border border-slate-200">高端商務客、VIP、慶祝特別節日者</td></tr>
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200 text-brand-700">相連房 (Connecting Rooms)</td><td class="p-3.5 border border-slate-200">兩間獨立客房中間有**內部可鎖通道門**直通</td><td class="p-3.5 border border-slate-200">家庭旅客（父母照顧子女）、長者同行團體</td></tr>
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200 text-brand-700">相鄰房 (Adjoining Rooms)</td><td class="p-3.5 border border-slate-200">兩間客房相鄰（隔壁），但**無內部通道門**</td><td class="p-3.5 border border-slate-200">同行但希望保持獨立私穩之朋友或團體</td></tr>
-                            <tr class="hover:bg-slate-50"><td class="p-3.5 font-semibold border border-slate-200">無障礙客房 (Accessible Room)</td><td class="p-3.5 border border-slate-200">拓寬門框、無障礙浴室扶手、低位開關與緊急警報</td><td class="p-3.5 border border-slate-200">輪椅使用者、行動不便之長者與傷健人士</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- 1.3 Rate Plans and Meal Plans -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-4">
-                    <i class="fa-solid fa-tags text-brand-600"></i> 3. 房價種類與國際餐制組合 (Rates & Meal Plans)
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    
-                    <!-- Rate Plans -->
-                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
-                        <h4 class="font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-2">
-                            <i class="fa-solid fa-receipt text-brand-600"></i> 常見房價種類 (Room Rates)
-                        </h4>
-                        <ul class="text-sm space-y-2 text-slate-700">
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-brand-800 min-w-[90px]">門市價 (Rack Rate):</span>
-                                <span>酒店官方標定的最高原價（基準定價），通常用於淡季或客滿時。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-brand-800 min-w-[90px]">企業價 (Corporate):</span>
-                                <span>與酒店簽訂合約之公司員工專享特惠價。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-brand-800 min-w-[90px]">團體價 (Group Rate):</span>
-                                <span>批量預訂（如 10 間房以上）獲得之批發折扣房價。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-brand-800 min-w-[90px]">包價 (Package Rate):</span>
-                                <span>客房 + 餐飲/景點門票/Spa/高爾夫等組合套票。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-brand-800 min-w-[90px]">日間價 (Day Use):</span>
-                                <span>不留宿，僅於日間租用數小時（適合轉機或短期休息）。</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Meal Plans -->
-                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
-                        <h4 class="font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-2">
-                            <i class="fa-solid fa-utensils text-brand-600"></i> 國際餐制組合 (Meal Plans)
-                        </h4>
-                        <ul class="text-sm space-y-2 text-slate-700">
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-indigo-800 min-w-[110px]">EP (European Plan):</span>
-                                <span>歐式餐制，僅含客房，不含任何餐飲。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-indigo-800 min-w-[110px]">CP (Continental):</span>
-                                <span>歐陸式餐制，含客房 + 簡單歐陸式早餐（麵包/果汁/咖啡）。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-indigo-800 min-w-[110px]">BP / B&B:</span>
-                                <span>百慕達餐制，含客房 + 美式熱早餐 (Full English/American)。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-indigo-800 min-w-[110px]">MAP (Modified AP):</span>
-                                <span>改良美式餐制 (半包餐)，含客房 + 早餐 + 晚餐（或午餐）。</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="font-bold text-indigo-800 min-w-[110px]">AP (American Plan):</span>
-                                <span>美式餐制 (全包餐)，含客房 + 一日三餐（早、午、晚）。</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 1.4 Front Office & Housekeeping & Ancillary Services -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-4">
-                    <i class="fa-solid fa-bell text-brand-600"></i> 4. 酒店主要部門與輔助/附加產品 (Departments & Ancillary Services)
-                </h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                        <strong class="text-brand-800 block text-base font-bold">前台部 (Front Office)</strong>
-                        <p class="text-slate-600 text-xs">酒店的神經中樞。負責預訂、辦理 Check-in/out、分配客房、帳目結算及顧客查詢處理。</p>
-                    </div>
-                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                        <strong class="text-brand-800 block text-base font-bold">禮賓部 (Concierge)</strong>
-                        <p class="text-slate-600 text-xs">行李託運、交通安排、代訂門票及私人行程。最高榮譽靈魂人物為獲頒「金鑰匙 (Les Clefs d'Or)」之禮賓員。</p>
-                    </div>
-                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                        <strong class="text-brand-800 block text-base font-bold">房務部 (Housekeeping)</strong>
-                        <p class="text-slate-600 text-xs">客房清潔、更換床單備品及提供傍晚貼心之**「夜床服務 (Turn-down Service)」**。</p>
-                    </div>
-                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                        <strong class="text-brand-800 block text-base font-bold">輔助與附加產品 (Ancillary)</strong>
-                        <p class="text-slate-600 text-xs">餐飲部 (F&B)、會展設施 (MICE 大宴會廳)、水療 Spa、健身中心、代客泊車及機場豪華轎車接送。</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 2: LESSON 2 NOTES -->
-        <section id="section-lesson2" class="scroll-mt-24 space-y-6">
-            
-            <!-- Banner -->
-            <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-lg border border-indigo-700/50 relative overflow-hidden">
-                <div class="absolute -right-10 -bottom-10 opacity-10 text-white pointer-events-none">
-                    <i class="fa-solid fa-award text-9xl"></i>
-                </div>
-                <div class="relative z-10 space-y-2">
-                    <span class="bg-indigo-500/30 text-indigo-200 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-indigo-400/30">HKDSE THS 核心單元 2</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold">第二課：酒店分類與評級系統 (Hotel Classification & Rating Systems)</h2>
-                    <p class="text-sm text-indigo-100/90 leading-relaxed max-w-4xl">
-                        深入理解酒店的多維度分類，並重點掌握**香港旅遊發展局（HKTB）**官方評級系統的實施目的、五大評估指標以及四大評級類別（DSE 每年必考重點）。
-                    </p>
-                </div>
-            </div>
-
-            <!-- 2.1 Multi-dimensional Classification -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-4">
-                    <i class="fa-solid fa-sitemap text-indigo-600"></i> 1. 酒店多維度分類法 (Multi-dimensional Classification)
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <strong class="text-slate-900 block text-base font-bold text-indigo-900">按地點與目標市場</strong>
-                        <ul class="list-disc pl-4 space-y-1.5 text-slate-600">
-                            <li><strong>商務酒店 (Commercial):</strong> CBD 市中心，強調商務網絡與高效 Check-in。</li>
-                            <li><strong>度假酒店 (Resort):</strong> 景點海島，附設大型泳池/Spa，賓客停留時間長。</li>
-                            <li><strong>機場酒店 (Airport):</strong> 機場周邊，提供 24 小時接駁巴士與彈性房價。</li>
-                            <li><strong>汽車旅館 (Motel):</strong> 高速公路沿線，提供專用免費停車位。</li>
-                        </ul>
-                    </div>
-
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <strong class="text-slate-900 block text-base font-bold text-indigo-900">按服務水平</strong>
-                        <ul class="list-disc pl-4 space-y-1.5 text-slate-600">
-                            <li><strong>全服務酒店 (Full-service):</strong> 擁有多間特色餐廳、大宴會廳、禮賓部及健身水療。</li>
-                            <li><strong>有限服務酒店 (Limited-service):</strong> 專注高品質住宿，削減大型餐飲與會展設施。</li>
-                            <li><strong>精品酒店 (Boutique):</strong> 規模較小 (一般少於100房)，強烈設計感與個人化服務。</li>
-                            <li><strong>經濟型酒店 (Budget/Economy):</strong> 提供基本清潔客房，極低房價。</li>
-                        </ul>
-                    </div>
-
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <strong class="text-slate-900 block text-base font-bold text-indigo-900">按業權與營運模式</strong>
-                        <ul class="list-disc pl-4 space-y-1.5 text-slate-600">
-                            <li><strong>獨立經營 (Independent):</strong> 無連鎖品牌，經營極具靈活性但缺乏品牌效應。</li>
-                            <li><strong>連鎖品牌 (Chain):</strong> 共享全球預訂系統 (CRS) 與會員忠誠度計劃。</li>
-                            <li><strong>管理合約 (Management Contract):</strong> 業主出資，品牌集團派團隊營運並收管理費。</li>
-                            <li><strong>特許經營 (Franchise):</strong> 加盟商支付特許權使用費，自行管理營運。</li>
-                            <li><strong>聯合加盟 (Referral Group):</strong> 獨立酒店聯合共用市場推廣與預訂平台。</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2.2 HKTB Official Rating System -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-                <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-4">
-                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-building-columns text-amber-500"></i> 2. 香港旅遊發展局（HKTB）官方評級系統
-                    </h3>
-                    <span class="bg-red-100 text-red-800 text-xs font-black px-3 py-1 rounded-full border border-red-200">HKDSE 必考重點標籤</span>
-                </div>
-
-                <!-- Exam Trap Warning Box -->
-                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl text-sm text-red-900 space-y-1.5">
-                    <strong class="font-bold flex items-center gap-2 text-base">
-                        <i class="fa-solid fa-circle-exclamation text-red-600"></i> DSE 考試陷阱：香港是否有官方「星級」制度？
-                    </strong>
-                    <p class="text-xs sm:text-sm text-red-800 leading-relaxed">
-                        答案是：<strong>沒有！</strong>香港政府及香港旅遊發展局 (HKTB) **從不向公眾發布或頒授「一至五星級」標籤**，亦不容許酒店將 HKTB 評級用於商業星級宣傳。<br>
-                        <strong>HKTB 評級的核心目的為：</strong> (1) 進行政府及業界內部旅遊數據統計與分析； (2) 建立行業比較基準及監測住宿設施供求。
-                    </p>
-                </div>
-
-                <!-- 5 Criteria -->
-                <div class="space-y-3">
-                    <h4 class="font-bold text-slate-900 text-sm">HKTB 評估酒店綜合得分之五大指標 (5 Criteria)：</h4>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-center text-xs">
-                        <div class="bg-indigo-50/80 border border-indigo-200 p-3.5 rounded-xl">
-                            <strong class="text-indigo-900 block mb-1 font-bold text-sm">1. 平均房租</strong>
-                            <span class="text-slate-600">Average Room Rate (ARR)</span>
-                        </div>
-                        <div class="bg-indigo-50/80 border border-indigo-200 p-3.5 rounded-xl">
-                            <strong class="text-indigo-900 block mb-1 font-bold text-sm">2. 員工與客房比例</strong>
-                            <span class="text-slate-600">Staff-to-Room Ratio</span>
-                        </div>
-                        <div class="bg-indigo-50/80 border border-indigo-200 p-3.5 rounded-xl">
-                            <strong class="text-indigo-900 block mb-1 font-bold text-sm">3. 地點</strong>
-                            <span class="text-slate-600">Location Score</span>
-                        </div>
-                        <div class="bg-indigo-50/80 border border-indigo-200 p-3.5 rounded-xl">
-                            <strong class="text-indigo-900 block mb-1 font-bold text-sm">4. 設施與服務</strong>
-                            <span class="text-slate-600">Facilities & Services</span>
-                        </div>
-                        <div class="bg-indigo-50/80 border border-indigo-200 p-3.5 rounded-xl">
-                            <strong class="text-indigo-900 block mb-1 font-bold text-sm">5. 商務組合</strong>
-                            <span class="text-slate-600">Business Mix</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4 Categories Table -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
-                        <thead class="bg-slate-100 text-slate-800 font-bold">
-                            <tr>
-                                <th class="p-3.5 border border-slate-200">HKTB 評級類別</th>
-                                <th class="p-3.5 border border-slate-200">綜合分數範圍</th>
-                                <th class="p-3.5 border border-slate-200">坊間相對應星級參考</th>
-                                <th class="p-3.5 border border-slate-200">特徵與香港典型代表例子</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-slate-700">
-                            <tr class="hover:bg-slate-50">
-                                <td class="p-3.5 font-bold border border-slate-200 text-brand-800">甲級高價酒店 (High Tariff A)</td>
-                                <td class="p-3.5 font-mono font-bold text-brand-600 border border-slate-200">3.00 – 3.99</td>
-                                <td class="p-3.5 border border-slate-200">奢華 5 - 6 星級</td>
-                                <td class="p-3.5 border border-slate-200">核心地段、極高人車比、奢華餐飲與個人化服務。<br><em class="text-xs text-slate-500">例：香港半島酒店、四季酒店、瑰麗酒店</em></td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="p-3.5 font-bold border border-slate-200 text-brand-800">乙級高價酒店 (High Tariff B)</td>
-                                <td class="p-3.5 font-mono font-bold text-brand-600 border border-slate-200">2.00 – 2.99</td>
-                                <td class="p-3.5 border border-slate-200">優質 4 星級</td>
-                                <td class="p-3.5 border border-slate-200">地點優越，提供全套或高標準商務與休閒設施。<br><em class="text-xs text-slate-500">例：城景國際 (The Cityview)、各區皇冠假日酒店</em></td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="p-3.5 font-bold border border-slate-200 text-brand-800">中價酒店 (Medium Tariff)</td>
-                                <td class="p-3.5 font-mono font-bold text-brand-600 border border-slate-200">1.00 – 1.99</td>
-                                <td class="p-3.5 border border-slate-200">舒適 3 星級</td>
-                                <td class="p-3.5 border border-slate-200">高性價比，設施乾淨簡潔，提供基礎餐飲服務。<br><em class="text-xs text-slate-500">例：宜必思香港中上環酒店、智選假日酒店</em></td>
-                            </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="p-3.5 font-bold border border-slate-200 text-brand-800">旅客賓館 (Guesthouses)</td>
-                                <td class="p-3.5 border border-slate-200 text-slate-400 font-mono">不適用分數</td>
-                                <td class="p-3.5 border border-slate-200">1 - 2 星級 / 青年旅舍</td>
-                                <td class="p-3.5 border border-slate-200">規模較小，僅提供基礎住宿。必須領有民政事務總署《旅館業條例》發出的合法牌照。</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- 2.3 International Systems -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-                <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-4">
-                    <i class="fa-solid fa-globe text-indigo-600"></i> 3. 國際知名第三方評級系統
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                        <strong class="text-slate-900 block font-bold text-base flex items-center gap-2">
-                            <i class="fa-solid fa-star text-amber-500"></i> 福布斯旅遊指南 (Forbes)
-                        </strong>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            派遣神秘客進行匿名評核。其極致評分體系中：<strong>服務質素佔 75% 比重，實體設施佔 25%</strong>。評為五星、四星或推薦。
-                        </p>
-                    </div>
-                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                        <strong class="text-slate-900 block font-bold text-base flex items-center gap-2">
-                            <i class="fa-solid fa-key text-red-500"></i> 米芝蓮鑰匙 (Michelin Keys)
-                        </strong>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            針對全球頂尖酒店評定「1 至 3 把米芝蓮鑰匙」，強調建築設計特色、在地文化融合及卓越服務。
-                        </p>
-                    </div>
-                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                        <strong class="text-slate-900 block font-bold text-base flex items-center gap-2">
-                            <i class="fa-solid fa-gem text-blue-500"></i> AAA 鑽石評級 (AAA Diamonds)
-                        </strong>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            北美地區廣泛使用之 1 至 5 鑽評級，嚴格考核清潔度、裝潢質感及服務水準。
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 3: INTERACTIVE MC QUIZ -->
-        <section id="section-mc" class="scroll-mt-24 space-y-6">
-            
-            <!-- Quiz Header Control Card -->
-            <div class="bg-gradient-to-r from-navy-900 via-brand-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row justify-between items-center gap-6 border border-white/10">
-                <div class="space-y-1">
-                    <span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">Part 1: 互動測試</span>
-                    <h2 class="text-2xl font-black flex items-center gap-2.5">
-                        <i class="fa-solid fa-circle-question text-emerald-400"></i> DSE 選擇題特訓 (10 題全真模擬)
-                    </h2>
-                    <p class="text-xs sm:text-sm text-brand-100/80">
-                        點擊選項即可獲得即時答案驗證與詳細考評解析。
-                    </p>
-                </div>
-
-                <div class="flex items-center gap-6 bg-white/10 p-4 rounded-2xl backdrop-blur-md border border-white/10 w-full md:w-auto justify-between md:justify-end">
-                    <div class="text-right">
-                        <span class="text-xs text-brand-200 block uppercase tracking-wider font-semibold">目前得分 Score</span>
-                        <span id="score-display" class="text-3xl font-black text-emerald-400 font-mono">0 / 10</span>
-                    </div>
-                    <button onclick="resetQuiz()" class="bg-white hover:bg-slate-100 text-navy-900 font-bold px-4 py-2.5 rounded-xl text-sm transition shadow-md flex items-center gap-2">
-                        <i class="fa-solid fa-rotate-right text-brand-600"></i> 重做測試
-                    </button>
-                </div>
-            </div>
-
-            <!-- Quiz Questions Container -->
-            <div id="quiz-container" class="space-y-6">
-                <!-- JS renders 10 interactive MC questions dynamically -->
-            </div>
-        </section>
-
-        <!-- SECTION 4: SHORT QUESTIONS & CASE ESSAY -->
-        <section id="section-essay" class="scroll-mt-24 space-y-8">
-            
-            <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-brand-950 text-white p-6 sm:p-8 rounded-3xl shadow-xl border border-indigo-800/40">
-                <span class="bg-amber-500/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full border border-amber-400/30">Part 2 & 3: 高階答題實務</span>
-                <h2 class="text-2xl font-black mt-2 flex items-center gap-2.5">
-                    <i class="fa-solid fa-pen-nib text-amber-400"></i> 文憑試結構題與個案分析實特訓 (含 Marking Scheme)
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                    模擬 HKDSE 卷二長題目，點擊按鈕可折疊/展開標準評分指引 (Marking Scheme)，並支援互動自測打分！
-                </p>
-            </div>
-
-            <!-- SHORT QUESTION 1 -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-4">
-                <div class="flex justify-between items-start gap-4 border-b border-slate-100 pb-4">
-                    <h3 class="font-bold text-lg text-slate-900">題目一：酒店產品特性與收益管理 (8 分)</h3>
-                    <span class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-full">短答題</span>
-                </div>
-                <p class="text-sm text-slate-700 leading-relaxed">
-                    「不可儲存性 (Perishability)」是酒店住宿產品的核心特徵之一。<br>
-                    <strong>(a)</strong> 試解釋「不可儲存性」對酒店營運帶來的財務風險。（2分）<br>
-                    <strong>(b)</strong> 針對上述特性，酒店管理層通常會採用「收益管理 (Yield Management)」策略。試舉出酒店在<strong>非旺季（淡季 Low Season）</strong>可採用的<strong>三項</strong>具體定價或推廣策略，並簡述其運作方式。（6分）
-                </p>
-
-                <button onclick="toggleAnswer('ans-1')" class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2 border border-brand-200">
-                    <i class="fa-solid fa-eye"></i> 展開 / 折疊 參考答案與 Marking Scheme
-                </button>
-
-                <div id="ans-1" class="hidden bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4 text-sm">
-                    <div class="space-y-2">
-                        <strong class="text-brand-900 block font-bold">(a) 財務風險評分參考（2分）：</strong>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* 客房存貨具時間限制，若當日未售出，該晚潛在房租收益將**永久損失**，無法移至次日補賣 (1分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* 然而酒店固定成本（如折舊、樓宇供款、基本員工人手薪金）保持不變，導致邊際利潤迅速受壓 (1分)。</span>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2 pt-3 border-t border-slate-200">
-                        <strong class="text-brand-900 block font-bold">(b) 淡季收益管理策略（三項，每項2分，共6分）：</strong>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>1. <strong>包價策略 (Package Rates / Staycation):</strong> 將客房與餐飲消費券、Spa 或景點門票捆綁銷售，在維持表面房價的同時提升吸引力 (2分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>2. <strong>動態折扣定價 (Dynamic Discount / 早鳥優惠):</strong> 提供早鳥優惠或不可退款特惠價，吸引預算敏感型旅客提前預訂 (2分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>3. <strong>刺激 MICE 及團體客源 (Group Promotions):</strong> 向企業或會展主辦方提供團體折扣價 (Group Rate)，以批量預訂填補淡季空置率 (2分)。</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SHORT QUESTION 2 -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-4">
-                <div class="flex justify-between items-start gap-4 border-b border-slate-100 pb-4">
-                    <h3 class="font-bold text-lg text-slate-900">題目二：香港 HKTB 評級系統與商業星級對比 (12 分)</h3>
-                    <span class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-full">短答題</span>
-                </div>
-                <p class="text-sm text-slate-700 leading-relaxed">
-                    一家位於灣仔的連鎖酒店，目前在香港旅遊發展局（HKTB）評級中被列為「乙級高價酒店（High Tariff B）」。業主計劃投入資金進行升級，目標是衝擊「甲級高價酒店（High Tariff A）」。<br>
-                    <strong>(a)</strong> 試列出 HKTB 評級系統中的<strong>四個</strong>評估指標，並說明該指標如何影響酒店的綜合得分。（8分）<br>
-                    <strong>(b)</strong> 試指出 HKTB 評級系統與國際商業星級評級（如 OTA 預訂平台星級）在<strong>目的及發布對象</strong>上的<strong>兩項</strong>主要分別。（4分）
-                </p>
-
-                <button onclick="toggleAnswer('ans-2')" class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2 border border-brand-200">
-                    <i class="fa-solid fa-eye"></i> 展開 / 折疊 參考答案與 Marking Scheme
-                </button>
-
-                <div id="ans-2" class="hidden bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4 text-sm">
-                    <div class="space-y-2">
-                        <strong class="text-brand-900 block font-bold">(a) HKTB 四個指標及影響（任選四項，每項2分，共8分）：</strong>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>1. <strong>平均房租 (ARR):</strong> 房租越高，反映市場價值認可度越高，得分越高 (2分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>2. <strong>員工與客房比例:</strong> 人車比越高（每房分配更多員工），代表能提供更精細個人化服務，得分越高 (2分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>3. <strong>設施與服務:</strong> 提供越豐富的附設設施（如米芝蓮餐廳、大宴會廳、Spa、24H Concierge），得分越高 (2分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>4. <strong>商務組合 (Business Mix):</strong> 接待較高消費能力的高端商務客比例越高，評級分數相應提高 (2分)。</span>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2 pt-3 border-t border-slate-200">
-                        <strong class="text-brand-900 block font-bold">(b) HKTB 與商業星級的分別（每項2分，共4分）：</strong>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>1. <strong>目的不同:</strong> HKTB 評級旨在進行政府/業界內部統計分析與設施供求監測 (1分)；商業星級旨在向消費者提供購物指引與促銷 (1分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>2. <strong>發布對象不同:</strong> HKTB 不向大眾宣傳或許可酒店作商業星級宣傳 (1分)；商業星級則公開發布於網站，直接供大眾預訂決策 (1分)。</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CASE STUDY ESSAY -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-4">
-                <div class="flex justify-between items-start gap-4 border-b border-slate-100 pb-4">
-                    <h3 class="font-bold text-lg text-slate-900">題目三：實務情境個案分析題 (15 分)</h3>
-                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">卷二長題目 (Essay)</span>
-                </div>
-                
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm space-y-2 text-slate-700">
-                    <strong class="text-slate-900 block font-bold">背景資料：</strong>
-                    「維港明珠酒店」是一家位於九龍核心區的獨立經營酒店，擁有 300 間客房。酒店開業 15 年，過往主要接待低價平價團客。近年因設備老化，平均房租 (ARR) 及入住率持續下跌。新任總經理建議將酒店定位重新調整為<strong>「高檔精品商務酒店 (Luxury Boutique Business Hotel)」</strong>。
-                </div>
-
-                <p class="text-sm text-slate-700 leading-relaxed">
-                    <strong>題目要求：</strong> 作為酒店管理顧問，請撰寫一份建議報告，為該酒店提供以下分析：<br>
-                    1. <strong>客房與實體產品改動（5分）：</strong> 建議兩項客房裝修或設施升級方案，並解釋其如何吸引商務客。<br>
-                    2. <strong>無形服務與附加產品拓展（5分）：</strong> 建議兩項新增的服務或附設設施，以提升賓客體驗。<br>
-                    3. <strong>評級影響評估（5分）：</strong> 分析上述轉型策略將如何顯著提升該酒店在香港旅發局（HKTB）評級中的五大指標表現。
-                </p>
-
-                <button onclick="toggleAnswer('ans-case')" class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2 border border-brand-200">
-                    <i class="fa-solid fa-eye"></i> 展開 / 折疊 滿分範文與自測打分表
-                </button>
-
-                <div id="ans-case" class="hidden bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4 text-sm">
-                    <div class="p-4 bg-indigo-900 text-white rounded-xl flex justify-between items-center shadow-inner">
-                        <span class="font-bold">卷二長題自測得分 (Section 3 Self-Score):</span>
-                        <span id="self-score-display" class="font-mono text-2xl font-black text-emerald-400">0 / 35 分</span>
-                    </div>
-
-                    <div class="space-y-3">
-                        <strong class="text-brand-900 block font-bold">1. 客房與實體產品改動 (5分)：</strong>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>方案一：改建「行政套房」及高效工作區。</strong> 配備人體工學椅、多國通用插座、高速 Wi-Fi，滿足商務客辦公需求 (2.5分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>方案二：提升客房備品與床品質素。</strong> 引入高端沐浴備品及高標隔音，確保無瑕睡眠體驗，強化品質感 (2.5分)。</span>
-                        </div>
-
-                        <strong class="text-brand-900 block font-bold pt-3 border-t border-slate-200">2. 無形服務與附加產品拓展 (5分)：</strong>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>方案一：增設「行政酒廊 (Executive Lounge)」與專屬 Concierge。</strong> 提供私人會議空間、免費早餐及傍晚 Happy Hour，配備金鑰匙禮賓員 (2.5分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>方案二：提供 24 小時客房送餐及快捷洗衣服務。</strong> 照顧商務客因時差或繁忙會議產生的餐飲與正裝需求 (2.5分)。</span>
-                        </div>
-
-                        <strong class="text-brand-900 block font-bold pt-3 border-t border-slate-200">3. 對 HKTB 評級五大指標之提升分析 (5分)：</strong>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>平均房租 (ARR):</strong> 轉型為精品高檔酒店後，客房單價提高，直接提升 ARR 得分 (1分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>員工與客房比例:</strong> 增加行政酒廊團隊及禮賓員，人車比顯著提升 (1分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>設施與服務:</strong> 新增行政酒廊、商務中心及奢華備品，完善服務範疇 (1分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>商務組合 (Business Mix):</strong> 成功由平價團客轉型為高消費額商務散客及 VIP，優化客源結構 (1分)。</span>
-                        </div>
-                        <div class="flex items-start gap-2.5 text-slate-700">
-                            <input type="checkbox" onchange="updateSelfScore()" class="self-score-cb mt-1 rounded text-brand-600">
-                            <span>* <strong>綜合結論:</strong> 四大指標獲實質提升，推動綜合得分跨越至更高的評級類別（如 High Tariff A）(1分)。</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-navy-950 text-slate-400 py-8 border-t border-slate-800 text-center text-xs mt-16">
-        <div class="max-w-7xl mx-auto px-4 space-y-2">
-            <p class="text-slate-300 font-semibold">HKDSE 旅遊與款待科 (Tourism and Hospitality Studies) 專屬互動學習平台</p>
-            <p class="text-slate-500">所有內容均對標香港考評局 (HKEAA) 課程指引與 Marking Scheme | 預祝各位考生在文憑試奪取 5** 佳績！</p>
+    <!-- Bottom-Left Hint -->
+    <div class="fixed bottom-4 left-5 z-10 pointer-events-none">
+        <div class="ink-glass rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs text-amber-100/90 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse"></span>
+            <span>拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 點擊水面放河燈</span>
         </div>
-    </footer>
+    </div>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        // 10 Interactive DSE MC Questions with 100% Traditional Chinese
-        const mcQuestions = [
-            {
-                id: 1,
-                question: "一間酒店在清晨 3:00 仍有 20 間空房未售出，這 20 間房間當晚的潛在收入將無法收回。這最能體現款待業產品的哪項特性？",
-                options: [
-                    "A. 無形性 (Intangibility)",
-                    "B. 不可儲存性 (Perishability)",
-                    "C. 不可分割性 (Inseparability)",
-                    "D. 差異性 (Variability)"
-                ],
-                correct: 1,
-                explanation: "客房未售出即永久失去當晚的潛在房租收益，無法積壓或留到次日銷售，這正是典型的「不可儲存性 (Perishability)」。"
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-16 left-1/2 z-30 pointer-events-none"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // =========================================================================
+        // Global State & Scene References
+        // =========================================================================
+        let scene, camera, renderer, controls;
+        const clock = new THREE.Clock();
+
+        let waterMesh, waterGeo, waterBaseY;
+        let ambientLight, hemiLight, dirLight;
+        let moonGroup, moonMesh, moonHalo, starsPoints, cloudsGroup;
+        let waterfallParticles, waterfallData = [];
+
+        // Interactive & Animated Objects
+        const palaceLanterns = [];
+        const windBells = [];
+        const riverLanterns = [];
+        const waterRipples = [];
+
+        // Massive Instanced Sakura Petals
+        const MAX_PETALS = 5500;
+        let sakuraInstancedMesh;
+        let activePetalCount = 4200;
+        let windStrength = 1.0;
+        const petalStates = [];
+        const dummy = new THREE.Object3D();
+
+        // Smooth Camera Transition State
+        let camTransition = null;
+
+        // Raycaster for Water Click
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+
+        // Camera Presets
+        const CAM_PRESETS = {
+            overview: {
+                name: '全景覽勝',
+                pos: new THREE.Vector3(28, 13.5, 32),
+                target: new THREE.Vector3(0, 5.2, -4)
             },
-            {
-                id: 2,
-                question: "某商務旅客預訂了酒店客房，房費已包含每日住宿以及「早餐加晚餐」。請問該旅客使用的是哪種餐制 (Meal Plan)？",
-                options: [
-                    "A. European Plan (EP)",
-                    "B. Continental Plan (CP)",
-                    "C. Modified American Plan (MAP)",
-                    "D. American Plan (AP)"
-                ],
-                correct: 2,
-                explanation: "MAP (Modified American Plan / 改良美式餐制 / 半包餐) 包含客房、早餐以及每日另外一餐（晚餐或午餐）。"
+            pavilion: {
+                name: '御亭精賞',
+                pos: new THREE.Vector3(11.5, 7.6, 12.2),
+                target: new THREE.Vector3(0, 5.8, 0)
             },
-            {
-                id: 3,
-                question: "下列哪項不屬於香港旅遊發展局（HKTB）評定酒店級別的五大指標之一？",
-                options: [
-                    "A. 平均房租 (Average Room Rate)",
-                    "B. 員工與客房比例 (Staff-to-Room Ratio)",
-                    "C. 酒店的建築總樓面面積 (Total Floor Area)",
-                    "D. 商務組合 (Business Mix)"
-                ],
-                correct: 2,
-                explanation: "HKTB 的五大評估指標為：1.平均房租 (ARR)、2.員工與客房比例、3.地點、4.設施與服務、5.商務組合。不包括建築總樓面面積。"
+            mountain: {
+                name: '櫻山仰望',
+                pos: new THREE.Vector3(24, 9.5, 22),
+                target: new THREE.Vector3(-4, 15, -36)
             },
-            {
-                id: 4,
-                question: "關於香港旅發局 (HKTB) 酒店評級系統，下列哪項敘述是正確的？",
-                options: [
-                    "A. 評級結果會公開印製成標籤，強制貼在酒店大堂門口",
-                    "B. 評級主要用於旅遊統計分析與行業供求監測",
-                    "C. 綜合得分在 1.00 - 1.99 之間的酒店屬於「乙級高價酒店」",
-                    "D. 評級每十年進行一次更新"
-                ],
-                correct: 1,
-                explanation: "HKTB 評級主要作內部統計分析及行業設施監測用途，旅發局絕不會向公眾公開推廣個別酒店的具體星級。"
-            },
-            {
-                id: 5,
-                question: "一家國際著名酒店集團與地產投資者簽訂合約，由集團派遣專業管理團隊全面負責酒店經營，而業主則承擔財務風險並支付管理費。這種營運模式稱為：",
-                options: [
-                    "A. 獨立經營 (Independent Ownership)",
-                    "B. 特許經營 (Franchise Agreement)",
-                    "C. 管理合約 (Management Contract)",
-                    "D. 聯合加盟 (Referral Group)"
-                ],
-                correct: 2,
-                explanation: "業主出資擁有資產，聘請專業酒店管理公司派遣團隊來運營，稱為「管理合約 (Management Contract)」。"
-            },
-            {
-                id: 6,
-                question: "房務員在傍晚時段進入客房為賓客拉上窗簾、鋪平被角、調暗燈光並放置小禮品，這項服務稱為：",
-                options: [
-                    "A. 門市開房服務 (Rack Rate Check-in)",
-                    "B. 夜床服務 (Turn-down Service)",
-                    "C. 禮賓代辦服務 (Concierge Service)",
-                    "D. 退房結算服務 (Express Check-out)"
-                ],
-                correct: 1,
-                explanation: "傍晚時段房務部提供的貼心整理客房服務稱為「夜床服務 (Turn-down Service)」。"
-            },
-            {
-                id: 7,
-                question: "即使在同一家酒店，服務質素亦會因員工體力、情緒以及與顧客的互動而有所不同。這體現了款待業產品的哪項特性？",
-                options: [
-                    "A. 無形性 (Intangibility)",
-                    "B. 不可儲存性 (Perishability)",
-                    "C. 不可分割性 (Inseparability)",
-                    "D. 差異性 (Variability)"
-                ],
-                correct: 3,
-                explanation: "服務質素因人、因時、因地而異，難以做到100%絕對標準化，這正是「差異性 (Variability)」的定義。"
-            },
-            {
-                id: 8,
-                question: "若一間酒店的 HKTB 綜合得分為 3.45，它在旅發局的分類中屬於哪一級別？",
-                options: [
-                    "A. 甲級高價酒店 (High Tariff A)",
-                    "B. 乙級高價酒店 (High Tariff B)",
-                    "C. 中價酒店 (Medium Tariff)",
-                    "D. 旅客賓館 (Guesthouse)"
-                ],
-                correct: 0,
-                explanation: "HKTB 綜合得分在 3.00 – 3.99 之間屬於最高的「甲級高價酒店 (High Tariff A)」。"
-            },
-            {
-                id: 9,
-                question: "福布斯旅遊指南 (Forbes Travel Guide) 在進行酒店星級評核時，其評分比重最高的是：",
-                options: [
-                    "A. 建築硬體設施 (佔 75%)",
-                    "B. 服務質素 (佔 75%)",
-                    "C. 酒店地理位置 (佔 50%)",
-                    "D. 餐飲美味程度 (佔 60%)"
-                ],
-                correct: 1,
-                explanation: "福布斯神秘客評核中，服務質素 (Service Quality) 佔據最高比重 75%，硬體設施 (Facilities) 佔 25%。"
-            },
-            {
-                id: 10,
-                question: "兩間客房中間設有一道可由兩邊分別解鎖的內部通道門，非常適合家庭旅客入住。這種房型稱為：",
-                options: [
-                    "A. 相鄰房 (Adjoining Rooms)",
-                    "B. 相連房 (Connecting Rooms)",
-                    "C. 行政套房 (Executive Suite)",
-                    "D. 雙人雙床房 (Twin Room)"
-                ],
-                correct: 1,
-                explanation: "中間設有內部通道門相通的房型稱為「相連房 (Connecting Rooms)」。相鄰房 (Adjoining Rooms) 僅指房間在隔壁，中間無通門。"
+            bridge: {
+                name: '橋畔賞燈',
+                pos: new THREE.Vector3(17.5, 4.2, 16.5),
+                target: new THREE.Vector3(6.5, 2.8, 0)
             }
-        ];
+        };
 
-        let userAnswers = new Array(mcQuestions.length).fill(null);
+        // Atmosphere Presets
+        const ATMOSPHERES = {
+            night: {
+                name: '月夜櫻雪',
+                bg: 0x0a1324,
+                fog: 0x101c33,
+                fogDensity: 0.0085,
+                ambient: 0x3b4d70,
+                ambientInt: 0.8,
+                hemiSky: 0x425c8a,
+                hemiGround: 0x151e2e,
+                hemiInt: 0.65,
+                dirColor: 0xcce0ff,
+                dirInt: 1.05,
+                dirPos: [-38, 42, -52],
+                waterColor: 0x0c2138,
+                waterEmissive: 0x06101f,
+                moonColor: 0xfff5d6,
+                moonPos: [-52, 40, -95],
+                moonScale: 1.05,
+                starsOpacity: 0.9,
+                lanternInt: 2.2,
+                cloudColor: 0x4b6285,
+                cloudOpacity: 0.25
+            },
+            sunset: {
+                name: '霞光御苑',
+                bg: 0x422133,
+                fog: 0x8a4549,
+                fogDensity: 0.008,
+                ambient: 0xa8645c,
+                ambientInt: 0.9,
+                hemiSky: 0xffa673,
+                hemiGround: 0x301b28,
+                hemiInt: 0.8,
+                dirColor: 0xffa35c,
+                dirInt: 1.55,
+                dirPos: [-45, 22, -60],
+                waterColor: 0x472c3c,
+                waterEmissive: 0x261018,
+                moonColor: 0xffb86c,
+                moonPos: [-55, 22, -92],
+                moonScale: 1.3,
+                starsOpacity: 0.18,
+                lanternInt: 1.6,
+                cloudColor: 0xf7a483,
+                cloudOpacity: 0.38
+            },
+            morning: {
+                name: '煙雨晴櫻',
+                bg: 0xc9dce0,
+                fog: 0xd1e0e3,
+                fogDensity: 0.0095,
+                ambient: 0xe2eff2,
+                ambientInt: 1.05,
+                hemiSky: 0xf0f8fa,
+                hemiGround: 0x738582,
+                hemiInt: 0.9,
+                dirColor: 0xfff7e6,
+                dirInt: 1.15,
+                dirPos: [38, 48, -40],
+                waterColor: 0x5c8087,
+                waterEmissive: 0x1a2c30,
+                moonColor: 0xfffdf5,
+                moonPos: [45, 38, -95],
+                moonScale: 0.85,
+                starsOpacity: 0.0,
+                lanternInt: 0.7,
+                cloudColor: 0xf2f8f8,
+                cloudOpacity: 0.52
+            }
+        };
 
-        // Render MC Quiz
-        function renderQuiz() {
-            const container = document.getElementById('quiz-container');
-            container.innerHTML = '';
+        let currentAtmoKey = 'night';
 
-            mcQuestions.forEach((q, index) => {
-                const isAnswered = userAnswers[index] !== null;
-                const selectedOpt = userAnswers[index];
+        // =========================================================================
+        // Procedural High-Resolution HTML5 CanvasTextures
+        // =========================================================================
 
-                let cardHtml = `
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-                        <div class="flex justify-between items-start gap-4">
-                            <h3 class="font-bold text-slate-900 text-base leading-relaxed">
-                                <span class="bg-brand-100 text-brand-800 text-xs font-bold px-2.5 py-1 rounded-md mr-2">Q${index + 1}</span>
-                                ${q.question}
-                            </h3>
-                        </div>
+        // 1. White Marble (漢白玉) Texture with subtle veining & cloud border
+        function createMarbleTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                `;
+            ctx.fillStyle = '#edece6';
+            ctx.fillRect(0, 0, 512, 512);
 
-                q.options.forEach((opt, optIdx) => {
-                    let btnClass = "quiz-option text-left text-sm p-3.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700";
+            // Subtle marble veins
+            for (let i = 0; i < 45; i++) {
+                ctx.strokeStyle = `rgba(175, 178, 182, ${0.08 + Math.random() * 0.14})`;
+                ctx.lineWidth = 1 + Math.random() * 3;
+                ctx.beginPath();
+                let x = Math.random() * 512;
+                let y = Math.random() * 512;
+                ctx.moveTo(x, y);
+                for (let s = 0; s < 6; s++) {
+                    x += (Math.random() - 0.5) * 120;
+                    y += (Math.random() - 0.5) * 120;
+                    ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
 
-                    if (isAnswered) {
-                        btnClass += " disabled";
-                        if (optIdx === q.correct) {
-                            btnClass += " correct-opt";
-                        } else if (optIdx === selectedOpt && selectedOpt !== q.correct) {
-                            btnClass += " incorrect-opt";
-                        }
+            // Carved relief cloud frame
+            ctx.strokeStyle = 'rgba(140, 142, 138, 0.35)';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(18, 18, 476, 476);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(32, 32, 448, 448);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // 2. Imperial Hexi Caihua (故宮和璽彩畫：青綠金雲龍紋)
+        function createHexiPaintingTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024; c.height = 256;
+            const ctx = c.getContext('2d');
+
+            // Base imperial cobalt blue & jade green bands
+            ctx.fillStyle = '#0e3b66';
+            ctx.fillRect(0, 0, 1024, 256);
+
+            // Jade green center panel
+            ctx.fillStyle = '#116354';
+            ctx.fillRect(40, 36, 944, 184);
+
+            // Gold border lines (瀝粉貼金)
+            ctx.strokeStyle = '#f2c14e';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(16, 16, 992, 224);
+            ctx.lineWidth = 4;
+            ctx.strokeRect(40, 36, 944, 184);
+
+            // Center imperial crimson-gold medallion (枋心)
+            ctx.fillStyle = '#8f1d21';
+            ctx.fillRect(360, 46, 304, 164);
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(360, 46, 304, 164);
+
+            // Stylized golden cloud-dragon scrolls
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 4;
+            for (let i = 0; i < 8; i++) {
+                const cx = 100 + i * 118;
+                const cy = 128;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 34, 0.2, Math.PI * 1.7);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx + 18, cy - 12, 16, 0, Math.PI * 1.5);
+                ctx.stroke();
+            }
+
+            // Gold diamond accents along top/bottom
+            ctx.fillStyle = '#f8d264';
+            for (let x = 32; x < 1000; x += 48) {
+                ctx.beginPath();
+                ctx.moveTo(x, 8); ctx.lineTo(x + 10, 18); ctx.lineTo(x, 28); ctx.lineTo(x - 10, 18);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(x, 228); ctx.lineTo(x + 10, 238); ctx.lineTo(x, 248); ctx.lineTo(x - 10, 238);
+                ctx.fill();
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // 3. Golden Glazed Imperial Roof Tiles (黃色琉璃瓦)
+        function createGlazedTileTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+
+            const tileCols = 16;
+            const colW = 512 / tileCols;
+            for (let i = 0; i < tileCols; i++) {
+                const grad = ctx.createLinearGradient(i * colW, 0, (i + 1) * colW, 0);
+                grad.addColorStop(0.0, '#9c6608');
+                grad.addColorStop(0.3, '#e5a91a');
+                grad.addColorStop(0.55, '#ffd452');
+                grad.addColorStop(0.85, '#c98810');
+                grad.addColorStop(1.0, '#7a4d04');
+                ctx.fillStyle = grad;
+                ctx.fillRect(i * colW, 0, colW, 512);
+            }
+
+            // Horizontal tile overlaps
+            ctx.strokeStyle = 'rgba(90, 50, 5, 0.45)';
+            ctx.lineWidth = 3;
+            for (let y = 0; y < 512; y += 32) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(512, y);
+                ctx.stroke();
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3, 2);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // 4. Imperial Plaque 「御櫻亭」 (匾額)
+        function createPlaqueTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 220;
+            const ctx = c.getContext('2d');
+
+            // Deep imperial indigo-blue lacquer background
+            ctx.fillStyle = '#0d1b3e';
+            ctx.fillRect(0, 0, 512, 220);
+
+            // Ornate double gold frame
+            ctx.strokeStyle = '#f5c242';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(10, 10, 492, 200);
+            ctx.lineWidth = 4;
+            ctx.strokeRect(28, 28, 456, 164);
+
+            // Corner gold flourishes
+            ctx.fillStyle = '#ffd166';
+            [[36, 36], [476, 36], [36, 184], [476, 184]].forEach(([x, y]) => {
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Gold Calligraphy 「御櫻亭」
+            ctx.fillStyle = '#ffdf73';
+            ctx.shadowColor = 'rgba(0,0,0,0.65)';
+            ctx.shadowBlur = 8;
+            ctx.font = 'bold 96px "Noto Serif TC", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('御 櫻 亭', 256, 114);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // =========================================================================
+        // Initialization
+        // =========================================================================
+        function init() {
+            const container = document.getElementById('canvas-container');
+            const atmo = ATMOSPHERES[currentAtmoKey];
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(atmo.bg);
+            scene.fog = new THREE.FogExp2(atmo.fog, atmo.fogDensity);
+
+            camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.4, 420);
+            camera.position.copy(CAM_PRESETS.overview.pos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            container.appendChild(renderer.domElement);
+
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.target.copy(CAM_PRESETS.overview.target);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.055;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
+            controls.minPolarAngle = 0.1;
+            controls.minDistance = 7;
+            controls.maxDistance = 95;
+            controls.autoRotateSpeed = 0.5;
+
+            // Build Scene Components
+            setupLights();
+            buildSkyAndMist();
+            buildLake();
+            buildForbiddenCityPavilion();
+            buildWhiteMarbleArchBridge();
+            buildShoreBank();
+            buildSakuraMountainAndWaterfall();
+            buildLotusField();
+            buildInitialRiverLanterns();
+            buildMassiveFallingSakura();
+
+            setupEvents();
+            setupUI();
+
+            animate();
+        }
+
+        // =========================================================================
+        // Lighting
+        // =========================================================================
+        function setupLights() {
+            const a = ATMOSPHERES[currentAtmoKey];
+
+            ambientLight = new THREE.AmbientLight(a.ambient, a.ambientInt);
+            scene.add(ambientLight);
+
+            hemiLight = new THREE.HemisphereLight(a.hemiSky, a.hemiGround, a.hemiInt);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight(a.dirColor, a.dirInt);
+            dirLight.position.set(...a.dirPos);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 5;
+            dirLight.shadow.camera.far = 160;
+            const d = 38;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+        }
+
+        // =========================================================================
+        // Sky: Moon/Sun, Stars & Drifting Mist Clouds
+        // =========================================================================
+        function buildSkyAndMist() {
+            const a = ATMOSPHERES[currentAtmoKey];
+
+            moonGroup = new THREE.Group();
+            moonGroup.position.set(...a.moonPos);
+
+            moonMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(6.5, 32, 32),
+                new THREE.MeshBasicMaterial({ color: a.moonColor, fog: false })
+            );
+            moonGroup.add(moonMesh);
+
+            moonHalo = new THREE.Mesh(
+                new THREE.SphereGeometry(10.5, 24, 24),
+                new THREE.MeshBasicMaterial({ color: a.moonColor, transparent: true, opacity: 0.16, fog: false })
+            );
+            moonGroup.add(moonHalo);
+            scene.add(moonGroup);
+
+            // Stars
+            const starCount = 550;
+            const starPos = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI * 0.44;
+                const r = 160 + Math.random() * 50;
+                starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                starPos[i * 3 + 1] = r * Math.cos(phi) + 12;
+                starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+            }
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+            starsPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({
+                color: 0xfff8e7, size: 0.85, transparent: true, opacity: a.starsOpacity, fog: false
+            }));
+            scene.add(starsPoints);
+
+            // Drifting Mist Clouds
+            cloudsGroup = new THREE.Group();
+            const cloudMat = new THREE.MeshLambertMaterial({
+                color: a.cloudColor, transparent: true, opacity: a.cloudOpacity, depthWrite: false
+            });
+            for (let i = 0; i < 16; i++) {
+                const cluster = new THREE.Group();
+                for (let j = 0; j < 4; j++) {
+                    const g = new THREE.SphereGeometry(3.2 + Math.random() * 3, 12, 10);
+                    g.scale(2.6, 0.38, 1.2);
+                    const m = new THREE.Mesh(g, cloudMat);
+                    m.position.set((j - 1.5) * 4.8, (Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 2.5);
+                    cluster.add(m);
+                }
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 42 + Math.random() * 65;
+                cluster.position.set(Math.cos(angle) * dist, 14 + Math.random() * 18, Math.sin(angle) * dist);
+                cluster.userData = { speed: 0.012 + Math.random() * 0.018, angle, dist };
+                cloudsGroup.add(cluster);
+            }
+            scene.add(cloudsGroup);
+        }
+
+        // =========================================================================
+        // Shimmering Reflective Lake
+        // =========================================================================
+        function buildLake() {
+            const a = ATMOSPHERES[currentAtmoKey];
+            waterGeo = new THREE.PlaneGeometry(280, 280, 76, 76);
+            waterGeo.rotateX(-Math.PI / 2);
+
+            const pos = waterGeo.attributes.position;
+            waterBaseY = new Float32Array(pos.count);
+            for (let i = 0; i < pos.count; i++) waterBaseY[i] = pos.getY(i);
+
+            waterMesh = new THREE.Mesh(waterGeo, new THREE.MeshPhongMaterial({
+                color: a.waterColor,
+                emissive: a.waterEmissive,
+                specular: 0xaaccff,
+                shininess: 110,
+                transparent: true,
+                opacity: 0.94
+            }));
+            waterMesh.receiveShadow = true;
+            scene.add(waterMesh);
+        }
+
+        // =========================================================================
+        // 1. FORBIDDEN CITY STYLE IMPERIAL PAVILION (故宮級精細細節御亭)
+        // =========================================================================
+        function buildForbiddenCityPavilion() {
+            const marbleTex = createMarbleTexture();
+            const hexiTex = createHexiPaintingTexture();
+            const tileTex = createGlazedTileTexture();
+            const plaqueTex = createPlaqueTexture();
+
+            const marbleMat = new THREE.MeshStandardMaterial({ map: marbleTex, color: 0xf4f3ee, roughness: 0.45, metalness: 0.05 });
+            const vermilionMat = new THREE.MeshStandardMaterial({ color: 0x9e181d, roughness: 0.32, metalness: 0.08 });
+            const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x381f1a, roughness: 0.6 });
+            const hexiMat = new THREE.MeshStandardMaterial({ map: hexiTex, roughness: 0.45 });
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6b43c, roughness: 0.25, metalness: 0.82 });
+            const jadeMat = new THREE.MeshStandardMaterial({ color: 0x176b5b, roughness: 0.45 });
+            const cyanMat = new THREE.MeshStandardMaterial({ color: 0x164a7a, roughness: 0.45 });
+            const roofTileMat = new THREE.MeshStandardMaterial({
+                map: tileTex, color: 0xffd152, roughness: 0.28, metalness: 0.22
+            });
+
+            const root = new THREE.Group();
+
+            // --- A. Natural Island Base ---
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x454e54, roughness: 0.9, flatShading: true });
+            const islandRock = new THREE.Mesh(new THREE.DodecahedronGeometry(8.2, 1), rockMat);
+            islandRock.scale.set(1.18, 0.3, 1.18);
+            islandRock.position.y = -0.45;
+            islandRock.receiveShadow = true;
+            root.add(islandRock);
+
+            // --- B. White Marble Sumeru Pedestal (漢白玉須彌座台基) ---
+            // Lower plinth
+            const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.6, 0.75, 8), marbleMat);
+            tier1.position.y = 0.38;
+            tier1.rotation.y = Math.PI / 8;
+            tier1.receiveShadow = true; tier1.castShadow = true;
+            root.add(tier1);
+
+            // Sumeru indented waist (束腰)
+            const waist = new THREE.Mesh(new THREE.CylinderGeometry(6.75, 6.75, 0.55, 8), marbleMat);
+            waist.position.y = 1.02;
+            waist.rotation.y = Math.PI / 8;
+            waist.castShadow = true;
+            root.add(waist);
+
+            // Upper lotus cornice (上枋)
+            const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(7.05, 6.85, 0.42, 8), marbleMat);
+            tier2.position.y = 1.5;
+            tier2.rotation.y = Math.PI / 8;
+            tier2.receiveShadow = true; tier2.castShadow = true;
+            root.add(tier2);
+
+            // Inner elevated marble floor
+            const innerFloor = new THREE.Mesh(new THREE.CylinderGeometry(5.35, 5.55, 0.3, 8), marbleMat);
+            innerFloor.position.y = 1.85;
+            innerFloor.rotation.y = Math.PI / 8;
+            innerFloor.receiveShadow = true;
+            root.add(innerFloor);
+
+            // --- C. Carved White Marble Balustrades (漢白玉欄杆) & Dragon Waterspouts (螭首) ---
+            const balR = 6.75;
+            const corners = [];
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                corners.push(new THREE.Vector3(Math.cos(a) * balR, 1.72, Math.sin(a) * balR));
+
+                // Corner Marble Post (望柱) with Lotus Bud Top
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, 0.28), marbleMat);
+                post.position.set(Math.cos(a) * balR, 2.24, Math.sin(a) * balR);
+                post.rotation.y = -a;
+                post.castShadow = true;
+                root.add(post);
+
+                const lotusBud = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 8), marbleMat);
+                lotusBud.position.set(Math.cos(a) * balR, 2.9, Math.sin(a) * balR);
+                root.add(lotusBud);
+
+                // Projecting Carved Dragon-Head Waterspout (螭首) at each corner
+                const spoutGroup = new THREE.Group();
+                spoutGroup.position.set(Math.cos(a) * (balR + 0.15), 1.52, Math.sin(a) * (balR + 0.15));
+                spoutGroup.rotation.y = -a + Math.PI / 2;
+                const neck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.72), marbleMat);
+                neck.position.z = 0.32;
+                spoutGroup.add(neck);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.34), marbleMat);
+                head.position.set(0, 0.05, 0.72);
+                spoutGroup.add(head);
+                root.add(spoutGroup);
+            }
+
+            // Marble Balustrade Panels between corners (leave entrance facing bridge +X open)
+            for (let i = 0; i < 8; i++) {
+                const c1 = corners[i];
+                const c2 = corners[(i + 1) % 8];
+                const mid = c1.clone().add(c2).multiplyScalar(0.5);
+                if (mid.x > 5.5 && Math.abs(mid.z) < 2.2) continue; // Entrance to bridge
+
+                const len = c1.distanceTo(c2) - 0.24;
+                const rotY = Math.atan2(c2.x - c1.x, c2.z - c1.z);
+
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, len), marbleMat);
+                panel.position.set(mid.x, 2.12, mid.z);
+                panel.rotation.y = rotY;
+                panel.castShadow = true;
+                root.add(panel);
+
+                const railTop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, len), marbleMat);
+                railTop.position.set(mid.x, 2.54, mid.z);
+                railTop.rotation.y = rotY;
+                root.add(railTop);
+            }
+
+            // Stone Steps leading down to the Arched Bridge (+X)
+            for (let s = 0; s < 5; s++) {
+                const step = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 2.8), marbleMat);
+                step.position.set(6.5 + s * 0.42, 1.68 - s * 0.22, 0);
+                step.receiveShadow = true;
+                root.add(step);
+            }
+
+            // --- D. Pavilion Structure (y = 2.0 base) ---
+            const pav = new THREE.Group();
+            pav.position.y = 2.0;
+            root.add(pav);
+
+            const colR = 4.65;
+            const colH = 4.5;
+            const colPos = [];
+
+            // 8 Glossy Vermilion Pillars + Stone Drum Bases (鼓鏡式柱礎) + Gold Rings
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                const px = Math.cos(a) * colR;
+                const pz = Math.sin(a) * colR;
+                colPos.push(new THREE.Vector3(px, 0, pz));
+
+                const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.34, 16), marbleMat);
+                drum.position.set(px, 0.17, pz);
+                pav.add(drum);
+
+                const goldRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 16), goldMat);
+                goldRing.rotation.x = Math.PI / 2;
+                goldRing.position.set(px, 0.36, pz);
+                pav.add(goldRing);
+
+                const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, colH, 16), vermilionMat);
+                pillar.position.set(px, colH / 2 + 0.18, pz);
+                pillar.castShadow = true;
+                pillar.receiveShadow = true;
+                pav.add(pillar);
+            }
+
+            // Ornate Palace Benches (美人靠) & Lattice Railings around 7 sides
+            for (let i = 0; i < 8; i++) {
+                const p1 = colPos[i];
+                const p2 = colPos[(i + 1) % 8];
+                const mid = p1.clone().add(p2).multiplyScalar(0.5);
+                if (mid.x > 3.5 && Math.abs(mid.z) < 1.8) continue;
+
+                const len = p1.distanceTo(p2) - 0.32;
+                const rotY = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+
+                const railGroup = new THREE.Group();
+                railGroup.position.set(mid.x, 0, mid.z);
+                railGroup.rotation.y = rotY;
+
+                const bench = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.09, len), darkWoodMat);
+                bench.position.y = 0.56;
+                railGroup.add(bench);
+
+                const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, len), vermilionMat);
+                topBar.position.y = 1.18;
+                railGroup.add(topBar);
+
+                // Lattice balusters
+                for (let b = 0; b < 7; b++) {
+                    const offset = -len / 2 + (b + 0.5) * (len / 7);
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.05), vermilionMat);
+                    bar.position.set(0, 0.87, offset);
+                    railGroup.add(bar);
+                }
+                pav.add(railGroup);
+            }
+
+            // --- E. Hexi Painted Beams (和璽彩畫額枋) & Multi-Tiered 3D Dougong Brackets (斗拱) ---
+            function buildBeamsAndDougong(yLevel, radius, scaleFactor = 1.0) {
+                const ringGroup = new THREE.Group();
+                ringGroup.position.y = yLevel;
+
+                for (let i = 0; i < 8; i++) {
+                    const a1 = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                    const a2 = ((i + 1) / 8) * Math.PI * 2 + Math.PI / 8;
+                    const p1 = new THREE.Vector3(Math.cos(a1) * radius, 0, Math.sin(a1) * radius);
+                    const p2 = new THREE.Vector3(Math.cos(a2) * radius, 0, Math.sin(a2) * radius);
+                    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+                    const len = p1.distanceTo(p2);
+                    const rotY = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+
+                    // Hexi Painted Beam (額枋)
+                    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.32 * scaleFactor, 0.52 * scaleFactor, len), hexiMat);
+                    beam.position.set(mid.x, 0, mid.z);
+                    beam.rotation.y = rotY;
+                    ringGroup.add(beam);
+
+                    // 3D Dougong Bracket Clusters (斗拱) along each beam (3 per side)
+                    for (let d = -1; d <= 1; d++) {
+                        const dg = new THREE.Group();
+                        const frac = 0.5 + d * 0.32;
+                        const dp = p1.clone().lerp(p2, frac);
+                        dg.position.set(dp.x, 0.34 * scaleFactor, dp.z);
+                        dg.rotation.y = rotY;
+
+                        // Tier 1: Red Dou (坐斗)
+                        const dou = new THREE.Mesh(new THREE.BoxGeometry(0.24 * scaleFactor, 0.16 * scaleFactor, 0.24 * scaleFactor), vermilionMat);
+                        dg.add(dou);
+
+                        // Tier 2: Jade Green Gong (翹/昂)
+                        const gong1 = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scaleFactor, 0.13 * scaleFactor, 0.16 * scaleFactor), jadeMat);
+                        gong1.position.y = 0.14 * scaleFactor;
+                        dg.add(gong1);
+
+                        // Tier 3: Cyan Gong + Gold Accent
+                        const gong2 = new THREE.Mesh(new THREE.BoxGeometry(0.66 * scaleFactor, 0.12 * scaleFactor, 0.18 * scaleFactor), cyanMat);
+                        gong2.position.y = 0.27 * scaleFactor;
+                        dg.add(gong2);
+
+                        const goldCap = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scaleFactor, 0.08 * scaleFactor, 0.22 * scaleFactor), goldMat);
+                        goldCap.position.y = 0.37 * scaleFactor;
+                        dg.add(goldCap);
+
+                        ringGroup.add(dg);
+                    }
+                }
+                pav.add(ringGroup);
+            }
+
+            buildBeamsAndDougong(colH - 0.1, colR, 1.0);
+
+            // --- F. Golden Glazed Tile Double Roof (黃色琉璃瓦重簷飛簷) & Ridge Beasts (脊獸) ---
+            function createImperialOctagonRoof(yBase, bottomR, topR, height, isUpper) {
+                const roofGroup = new THREE.Group();
+                roofGroup.position.y = yBase;
+
+                // Concave Octagonal Roof Geometry
+                const geo = new THREE.ConeGeometry(bottomR, height, 8, 6, true);
+                const pos = geo.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const vx = pos.getX(i);
+                    const vy = pos.getY(i);
+                    const vz = pos.getZ(i);
+                    const normY = (vy + height / 2) / height;
+                    const curve = Math.pow(1 - normY, 1.65);
+                    const targetR = topR + (bottomR - topR) * curve;
+                    const dist = Math.hypot(vx, vz);
+                    if (dist > 0.01) {
+                        pos.setX(i, (vx / dist) * targetR);
+                        pos.setZ(i, (vz / dist) * targetR);
+                    }
+                    // Dramatic upturned flying eaves at bottom
+                    if (normY < 0.18) {
+                        pos.setY(i, vy + 0.42 * (1 - normY / 0.18));
+                    }
+                }
+                geo.computeVertexNormals();
+
+                const roofMesh = new THREE.Mesh(geo, roofTileMat);
+                roofMesh.position.y = height / 2;
+                roofMesh.rotation.y = Math.PI / 8;
+                roofMesh.castShadow = true;
+                roofMesh.receiveShadow = true;
+                roofGroup.add(roofMesh);
+
+                // Underside painted ceiling
+                const under = new THREE.Mesh(new THREE.CylinderGeometry(topR * 0.95, bottomR * 0.95, 0.18, 8), darkWoodMat);
+                under.position.y = 0.08;
+                under.rotation.y = Math.PI / 8;
+                roofGroup.add(under);
+
+                // 8 Sloping 3D Ridge Ribs (垂脊), Sculpted Ridge Beasts (仙人走獸), & Hanging Wind Bells (風鈴)
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                    const cosA = Math.cos(a), sinA = Math.sin(a);
+
+                    // Curved ridge rib made of segments
+                    const ridgePts = [];
+                    for (let s = 0; s <= 6; s++) {
+                        const t = s / 6;
+                        const r = topR + (bottomR + 0.35 - topR) * Math.pow(t, 1.5);
+                        const y = height * (1 - t) + (t > 0.82 ? (t - 0.82) * 2.2 : 0);
+                        ridgePts.push(new THREE.Vector3(cosA * r, y, sinA * r));
+                    }
+                    const ridgeCurve = new THREE.CatmullRomCurve3(ridgePts);
+                    const ridgeTube = new THREE.Mesh(
+                        new THREE.TubeGeometry(ridgeCurve, 12, 0.11, 6, false),
+                        goldMat
+                    );
+                    roofGroup.add(ridgeTube);
+
+                    // Miniature Imperial Ridge Beasts (脊獸 / 仙人走獸) lined up near the upturned corner
+                    const beastCount = isUpper ? 5 : 4;
+                    for (let b = 0; b < beastCount; b++) {
+                        const t = 0.62 + b * 0.085;
+                        const pt = ridgeCurve.getPoint(t);
+                        const beast = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.085, 0.24 + (b === beastCount - 1 ? 0.1 : 0), 5),
+                            goldMat
+                        );
+                        beast.position.set(pt.x, pt.y + 0.14, pt.z);
+                        roofGroup.add(beast);
                     }
 
-                    const clickAction = !isAnswered ? `onclick="selectOption(${index}, ${optIdx})"` : '';
+                    // Hanging Brass Wind Bell (風鈴) at each upturned corner tip
+                    const tipPt = ridgeCurve.getPoint(1.0);
+                    const bellGroup = new THREE.Group();
+                    bellGroup.position.set(tipPt.x, tipPt.y - 0.08, tipPt.z);
+                    const bell = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 8), goldMat);
+                    bell.position.y = -0.18;
+                    bellGroup.add(bell);
+                    bellGroup.userData = { phase: i * 0.9 + (isUpper ? 2 : 0) };
+                    windBells.push(bellGroup);
+                    roofGroup.add(bellGroup);
+                }
 
-                    cardHtml += `
-                        <button ${clickAction} class="${btnClass}">
-                            ${opt}
-                        </button>
-                    `;
+                return roofGroup;
+            }
+
+            // Lower Eave Tier
+            const lowerRoof = createImperialOctagonRoof(colH + 0.55, 6.8, 3.6, 2.55, false);
+            pav.add(lowerRoof);
+
+            // Upper Clerestory Neck (重簷平座) with Vermilion Lattice & Upper Dougong
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(3.45, 3.6, 1.35, 8), vermilionMat);
+            neck.position.y = colH + 3.0;
+            neck.rotation.y = Math.PI / 8;
+            pav.add(neck);
+
+            buildBeamsAndDougong(colH + 3.45, 3.55, 0.78);
+
+            // Upper Eave Tier
+            const upperRoof = createImperialOctagonRoof(colH + 3.95, 5.15, 0.12, 3.15, true);
+            pav.add(upperRoof);
+
+            // Gilded Lotus-Flame Finial (鎏金寶頂)
+            const finialY = colH + 7.1;
+            const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.62, 0.45, 16), goldMat);
+            fBase.position.y = finialY;
+            pav.add(fBase);
+            const fOrb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), goldMat);
+            fOrb.position.y = finialY + 0.45;
+            pav.add(fOrb);
+            const fSpire = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.95, 12), goldMat);
+            fSpire.position.y = finialY + 1.1;
+            pav.add(fSpire);
+
+            // --- G. Imperial Plaque 「御櫻亭」 (匾額) ---
+            const plaqueMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(2.15, 0.92, 0.12),
+                [
+                    goldMat, goldMat, goldMat, goldMat,
+                    new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.35 }),
+                    darkWoodMat
+                ]
+            );
+            // Facing front-right toward the camera & bridge
+            plaqueMesh.position.set(2.8, colH + 3.05, 2.8);
+            plaqueMesh.rotation.y = Math.PI / 4;
+            pav.add(plaqueMesh);
+
+            // --- H. Hexagonal Palace Lanterns (六角宮燈) ---
+            const lanternGlowMat = new THREE.MeshStandardMaterial({
+                color: 0xffd166,
+                emissive: 0xff6b2b,
+                emissiveIntensity: 1.8,
+                roughness: 0.3
+            });
+
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                const lg = new THREE.Group();
+                lg.position.set(Math.cos(a) * 5.65, colH + 0.62, Math.sin(a) * 5.65);
+
+                const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.65), goldMat);
+                cord.position.y = -0.32;
+                lg.add(cord);
+
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.56, 6), lanternGlowMat);
+                body.position.y = -0.88;
+                lg.add(body);
+
+                const capT = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.2, 6), goldMat);
+                capT.position.y = -0.54;
+                lg.add(capT);
+
+                const capB = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.1, 6), goldMat);
+                capB.position.y = -1.2;
+                lg.add(capB);
+
+                const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.06, 0.42, 6), vermilionMat);
+                tassel.position.y = -1.45;
+                lg.add(tassel);
+
+                let pLight = null;
+                if (i % 2 === 0) {
+                    pLight = new THREE.PointLight(0xff8c3b, ATMOSPHERES[currentAtmoKey].lanternInt, 16, 1.7);
+                    pLight.position.y = -0.9;
+                    lg.add(pLight);
+                }
+
+                lg.userData = { phase: i * 0.85, light: pLight };
+                palaceLanterns.push(lg);
+                pav.add(lg);
+            }
+
+            // Warm Golden Interior Light
+            const innerLight = new THREE.PointLight(0xffaa4c, 1.8, 18, 1.5);
+            innerLight.position.set(0, 3.2, 0);
+            pav.add(innerLight);
+
+            scene.add(root);
+        }
+
+        // =========================================================================
+        // White Marble Arch Bridge (漢白玉石拱橋)
+        // =========================================================================
+        function buildWhiteMarbleArchBridge() {
+            const bridge = new THREE.Group();
+            const marbleTex = createMarbleTexture();
+            const marbleMat = new THREE.MeshStandardMaterial({ map: marbleTex, color: 0xf0efe9, roughness: 0.5 });
+
+            const startX = 8.2;
+            const endX = 20.5;
+            const span = endX - startX;
+            const width = 2.9;
+            const archH = 2.85;
+            const segs = 20;
+
+            for (let i = 0; i < segs; i++) {
+                const tm = (i + 0.5) / segs;
+                const x = startX + tm * span;
+                const y = 0.72 + Math.sin(tm * Math.PI) * archH;
+                const dy = Math.cos(tm * Math.PI) * archH * Math.PI / span;
+                const slope = Math.atan(dy);
+                const segLen = (span / segs) / Math.cos(slope) + 0.08;
+
+                const slab = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.42, width), marbleMat);
+                slab.position.set(x, y, 0);
+                slab.rotation.z = slope;
+                slab.castShadow = true; slab.receiveShadow = true;
+                bridge.add(slab);
+
+                [-1, 1].forEach((side) => {
+                    const parapet = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.76, 0.16), marbleMat);
+                    parapet.position.set(x, y + 0.52, side * (width / 2 - 0.1));
+                    parapet.rotation.z = slope;
+                    parapet.castShadow = true;
+                    bridge.add(parapet);
+
+                    if (i % 3 === 0 || i === segs - 1) {
+                        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.12, 0.24), marbleMat);
+                        post.position.set(x, y + 0.68, side * (width / 2 - 0.1));
+                        bridge.add(post);
+
+                        const bud = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 8), marbleMat);
+                        bud.position.set(x, y + 1.35, side * (width / 2 - 0.1));
+                        bridge.add(bud);
+                    }
                 });
+            }
+            scene.add(bridge);
+        }
 
-                cardHtml += `</div>`;
+        // =========================================================================
+        // Secondary Shore Bank
+        // =========================================================================
+        function buildShoreBank() {
+            const g = new THREE.Group();
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x434d54, roughness: 0.9, flatShading: true });
+            const mossMat = new THREE.MeshStandardMaterial({ color: 0x2d4a3e, roughness: 0.9, flatShading: true });
 
-                // Explanation Box
-                if (isAnswered) {
-                    const isCorrect = selectedOpt === q.correct;
-                    cardHtml += `
-                        <div class="mt-4 p-4 rounded-xl text-sm ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}">
-                            <div class="font-bold mb-1 flex items-center gap-2">
-                                <i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-base"></i>
-                                ${isCorrect ? '回答正確！' : '回答錯誤！正確答案是 ' + ["A","B","C","D"][q.correct]}
-                            </div>
-                            <p class="text-xs sm:text-sm opacity-90 leading-relaxed">${q.explanation}</p>
-                        </div>
-                    `;
+            const base = new THREE.Mesh(new THREE.DodecahedronGeometry(7.2, 1), rockMat);
+            base.scale.set(1.2, 0.32, 1.5);
+            base.position.set(24.8, -0.25, 0.5);
+            base.receiveShadow = true;
+            g.add(base);
+
+            const turf = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.8, 0.55, 10), mossMat);
+            turf.position.set(24.8, 0.72, 0.5);
+            turf.receiveShadow = true;
+            g.add(turf);
+
+            scene.add(g);
+        }
+
+        // =========================================================================
+        // 2. MAJESTIC SAKURA MOUNTAIN, ANCIENT CHERRY TREES, WATERFALL & PAGODA
+        // =========================================================================
+        function buildSakuraMountainAndWaterfall() {
+            const mtGroup = new THREE.Group();
+
+            // Helper: Sculpted Ink-Wash Karst Peak with Vertex Shading
+            function createMountainPeak(x, z, radius, height, seedColor) {
+                const geo = new THREE.ConeGeometry(radius, height, 10, 6);
+                const pos = geo.attributes.position;
+                const colors = new Float32Array(pos.count * 3);
+                const baseCol = new THREE.Color(seedColor);
+                const topCol = new THREE.Color(0x3a5260);
+                const snowSakuraTint = new THREE.Color(0x6e5d70);
+
+                for (let i = 0; i < pos.count; i++) {
+                    let vx = pos.getX(i);
+                    let vy = pos.getY(i);
+                    let vz = pos.getZ(i);
+                    const normY = (vy + height / 2) / height;
+
+                    // Organic rocky crags
+                    const angle = Math.atan2(vz, vx);
+                    const noise = 0.82 + 0.28 * Math.sin(angle * 3 + x) + 0.14 * Math.cos(normY * 9 + z);
+                    vx *= noise;
+                    vz *= noise;
+                    if (normY > 0.75) {
+                        vx *= 1.15; vz *= 1.15;
+                    }
+                    pos.setXYZ(i, vx, vy, vz);
+
+                    const c = baseCol.clone().lerp(topCol, normY).lerp(snowSakuraTint, Math.max(0, normY - 0.65) * 0.9);
+                    colors[i * 3] = c.r;
+                    colors[i * 3 + 1] = c.g;
+                    colors[i * 3 + 2] = c.b;
+                }
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                geo.computeVertexNormals();
+
+                const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+                    vertexColors: true, roughness: 0.92, metalness: 0.04, flatShading: true
+                }));
+                mesh.position.set(x, height * 0.44 - 2.5, z);
+                mesh.receiveShadow = true;
+                mtGroup.add(mesh);
+                return mesh;
+            }
+
+            // Main Majestic Sakura Mountain Range (櫻花高山主峰群)
+            createMountainPeak(-6, -42, 26, 46, 0x1b2f3d);
+            createMountainPeak(-26, -34, 22, 38, 0x1e3340);
+            createMountainPeak(18, -38, 21, 35, 0x1c303d);
+            createMountainPeak(-42, -16, 18, 28, 0x192b38);
+            createMountainPeak(36, -24, 19, 30, 0x1b2e3b);
+
+            // Distant Layered Ink-Wash Peaks
+            for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * Math.PI * 2;
+                const r = 82 + Math.random() * 40;
+                createMountainPeak(Math.cos(a) * r, Math.sin(a) * r, 16 + Math.random() * 14, 28 + Math.random() * 34, 0x13202c);
+            }
+
+            // --- Distant Chinese Stone Pagoda on the Sakura Cliff (山間古塔) ---
+            const pagoda = new THREE.Group();
+            pagoda.position.set(-18, 20.5, -28);
+            const pagStone = new THREE.MeshStandardMaterial({ color: 0xd6d3cb, roughness: 0.7 });
+            const pagRoof = new THREE.MeshStandardMaterial({ color: 0x26313b, roughness: 0.6 });
+            for (let t = 0; t < 5; t++) {
+                const s = 1 - t * 0.14;
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.75 * s, 0.85 * s, 1.25, 6), pagStone);
+                body.position.y = t * 1.45;
+                pagoda.add(body);
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45 * s, 0.75, 6), pagRoof);
+                roof.position.y = t * 1.45 + 0.82;
+                pagoda.add(roof);
+            }
+            const pagLight = new THREE.PointLight(0xffb74d, 2.0, 14, 1.6);
+            pagLight.position.y = 3.2;
+            pagoda.add(pagLight);
+            mtGroup.add(pagoda);
+
+            // --- Cascading Misty Waterfall (櫻山飛瀑) ---
+            const wfCount = 320;
+            const wfPos = new Float32Array(wfCount * 3);
+            for (let i = 0; i < wfCount; i++) {
+                const y = Math.random() * 22;
+                wfPos[i * 3] = -4.5 + (Math.random() - 0.5) * 2.4;
+                wfPos[i * 3 + 1] = y;
+                wfPos[i * 3 + 2] = -23.5 + (22 - y) * 0.18 + (Math.random() - 0.5) * 0.8;
+                waterfallData.push({ speed: 7 + Math.random() * 5, baseX: wfPos[i * 3] });
+            }
+            const wfGeo = new THREE.BufferGeometry();
+            wfGeo.setAttribute('position', new THREE.BufferAttribute(wfPos, 3));
+            waterfallParticles = new THREE.Points(wfGeo, new THREE.PointsMaterial({
+                color: 0xdff6ff, size: 0.75, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false
+            }));
+            mtGroup.add(waterfallParticles);
+
+            // --- Lush Ancient Sakura Trees across Mountain Slopes & Lakeside Banks ---
+            // Use InstancedMesh for thousands of multi-toned blossom clusters -> 60 FPS!
+            const barkMat = new THREE.MeshStandardMaterial({ color: 0x2b1b18, roughness: 0.92 });
+            const blossomMatrices = [];
+            const blossomColors = [];
+            const sakuraPalette = [
+                new THREE.Color(0xffb7d5),
+                new THREE.Color(0xffd1e6),
+                new THREE.Color(0xf48fb1),
+                new THREE.Color(0xfff0f5)
+            ];
+
+            function addSakuraTree(tx, ty, tz, scale) {
+                // Gnarled trunk + main branches
+                const trunkH = 2.6 * scale;
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * scale, 0.28 * scale, trunkH, 6), barkMat);
+                trunk.position.set(tx, ty + trunkH / 2, tz);
+                trunk.rotation.z = (Math.random() - 0.5) * 0.28;
+                mtGroup.add(trunk);
+
+                // Canopy blossom clusters
+                const clusters = 14 + Math.floor(Math.random() * 10);
+                for (let c = 0; c < clusters; c++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const rad = (0.4 + Math.random() * 1.9) * scale;
+                    const hOff = trunkH * (0.75 + Math.random() * 0.65);
+
+                    dummy.position.set(tx + Math.cos(ang) * rad, ty + hOff, tz + Math.sin(ang) * rad);
+                    dummy.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+                    const s = (0.55 + Math.random() * 0.75) * scale;
+                    dummy.scale.set(s * 1.2, s * 0.75, s * 1.2);
+                    dummy.updateMatrix();
+                    blossomMatrices.push(dummy.matrix.clone());
+                    blossomColors.push(sakuraPalette[Math.floor(Math.random() * sakuraPalette.length)]);
+                }
+            }
+
+            // Lakeside & Island Sakura Trees
+            addSakuraTree(-5.8, 0.2, -3.2, 1.15);
+            addSakuraTree(-5.2, 0.2, 4.4, 0.95);
+            addSakuraTree(23.5, 0.8, -3.2, 1.35);
+            addSakuraTree(26.5, 0.8, 3.8, 1.2);
+            addSakuraTree(22.0, 0.8, 4.5, 0.95);
+
+            // Dozens of Sakura Trees blanketing the Sakura Mountain Slopes!
+            for (let i = 0; i < 68; i++) {
+                const mx = -42 + Math.random() * 82;
+                const mz = -16 - Math.random() * 34;
+                // Estimate height on mountain slopes
+                const distMain = Math.hypot(mx + 6, mz + 42);
+                const distLeft = Math.hypot(mx + 26, mz + 34);
+                const distRight = Math.hypot(mx - 18, mz + 38);
+                const h1 = Math.max(0, (1 - distMain / 26) * 34);
+                const h2 = Math.max(0, (1 - distLeft / 22) * 26);
+                const h3 = Math.max(0, (1 - distRight / 21) * 24);
+                const my = Math.max(h1, h2, h3) - 1.5;
+
+                if (my > 0.5 && my < 28) {
+                    addSakuraTree(mx, my, mz, 1.1 + Math.random() * 1.25);
+                }
+            }
+
+            const blossomGeo = new THREE.IcosahedronGeometry(0.85, 1);
+            const blossomMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                emissive: 0x3b1022,
+                emissiveIntensity: 0.22,
+                roughness: 0.7,
+                flatShading: true
+            });
+            const blossomInst = new THREE.InstancedMesh(blossomGeo, blossomMat, blossomMatrices.length);
+            for (let i = 0; i < blossomMatrices.length; i++) {
+                blossomInst.setMatrixAt(i, blossomMatrices[i]);
+                blossomInst.setColorAt(i, blossomColors[i]);
+            }
+            blossomInst.instanceMatrix.needsUpdate = true;
+            blossomInst.instanceColor.needsUpdate = true;
+            mtGroup.add(blossomInst);
+
+            scene.add(mtGroup);
+        }
+
+        // =========================================================================
+        // 3. MASSIVE REAL-TIME FALLING SAKURA PETALS (5,500 Instanced 3D Petals)
+        // =========================================================================
+        function buildMassiveFallingSakura() {
+            // Custom curved 3D sakura petal geometry
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.bezierCurveTo(0.11, 0.08, 0.14, 0.24, 0.03, 0.34);
+            shape.lineTo(0, 0.28); // Classic sakura notch
+            shape.lineTo(-0.03, 0.34);
+            shape.bezierCurveTo(-0.14, 0.24, -0.11, 0.08, 0, 0);
+
+            const petalGeo = new THREE.ShapeGeometry(shape, 4);
+            // Slight 3D curvature
+            const pPos = petalGeo.attributes.position;
+            for (let i = 0; i < pPos.count; i++) {
+                const x = pPos.getX(i);
+                const y = pPos.getY(i);
+                pPos.setZ(i, (x * x + y * y) * 0.45);
+            }
+            petalGeo.computeVertexNormals();
+
+            const petalMat = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.92
+            });
+
+            sakuraInstancedMesh = new THREE.InstancedMesh(petalGeo, petalMat, MAX_PETALS);
+            sakuraInstancedMesh.count = activePetalCount;
+
+            const colors = [
+                new THREE.Color(0xffc2dd),
+                new THREE.Color(0xffd9eb),
+                new THREE.Color(0xff9ec7),
+                new THREE.Color(0xfff5f9)
+            ];
+
+            for (let i = 0; i < MAX_PETALS; i++) {
+                const state = {
+                    x: (Math.random() - 0.5) * 95,
+                    y: Math.random() * 40 + 0.2,
+                    z: (Math.random() - 0.5) * 95 - 10,
+                    vx: 0.6 + Math.random() * 1.1,
+                    vy: -(0.7 + Math.random() * 1.1),
+                    vz: 0.5 + Math.random() * 1.0,
+                    rx: Math.random() * Math.PI * 2,
+                    ry: Math.random() * Math.PI * 2,
+                    rz: Math.random() * Math.PI * 2,
+                    vrx: (Math.random() - 0.5) * 3.2,
+                    vry: (Math.random() - 0.5) * 3.2,
+                    vrz: (Math.random() - 0.5) * 3.2,
+                    scale: 0.55 + Math.random() * 0.85,
+                    phase: Math.random() * Math.PI * 2,
+                    floating: false,
+                    floatTimer: 0
+                };
+                petalStates.push(state);
+                sakuraInstancedMesh.setColorAt(i, colors[i % colors.length]);
+            }
+            sakuraInstancedMesh.instanceColor.needsUpdate = true;
+            scene.add(sakuraInstancedMesh);
+        }
+
+        // =========================================================================
+        // Lotus Leaves & Blooming Lotuses
+        // =========================================================================
+        function buildLotusField() {
+            const group = new THREE.Group();
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x225c3a, roughness: 0.75, side: THREE.DoubleSide });
+            const petalMat = new THREE.MeshStandardMaterial({ color: 0xffb3c6, emissive: 0x451020, emissiveIntensity: 0.2, roughness: 0.5 });
+
+            const clusters = [[-10, 9], [-14, 2], [-8, -11], [6, -12], [14, -9], [14, 10], [4, 14]];
+            clusters.forEach(([cx, cz]) => {
+                for (let i = 0; i < 6; i++) {
+                    const lx = cx + (Math.random() - 0.5) * 7;
+                    const lz = cz + (Math.random() - 0.5) * 7;
+                    const leafGeo = new THREE.CircleGeometry(0.6 + Math.random() * 0.5, 14, 0, Math.PI * 1.88);
+                    leafGeo.rotateX(-Math.PI / 2);
+                    const leaf = new THREE.Mesh(leafGeo, leafMat);
+                    leaf.position.set(lx, 0.08, lz);
+                    leaf.rotation.y = Math.random() * Math.PI * 2;
+                    group.add(leaf);
+
+                    if (Math.random() > 0.55) {
+                        const fl = new THREE.Group();
+                        fl.position.set(lx, 0.14, lz);
+                        for (let p = 0; p < 8; p++) {
+                            const pa = (p / 8) * Math.PI * 2;
+                            const pt = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 4), petalMat);
+                            pt.position.set(Math.cos(pa) * 0.18, 0.12, Math.sin(pa) * 0.18);
+                            pt.rotation.z = -Math.cos(pa) * 0.65;
+                            pt.rotation.x = Math.sin(pa) * 0.65;
+                            fl.add(pt);
+                        }
+                        group.add(fl);
+                    }
+                }
+            });
+            scene.add(group);
+        }
+
+        // =========================================================================
+        // Interactive River Lanterns & Water Ripples
+        // =========================================================================
+        function spawnWaterRipple(x, z) {
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.25, 0.35, 24),
+                new THREE.MeshBasicMaterial({ color: 0xffd8a8, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.set(x, 0.09, z);
+            ring.userData = { age: 0 };
+            scene.add(ring);
+            waterRipples.push(ring);
+        }
+
+        function spawnRiverLantern(x, z, announce = false) {
+            const lantern = new THREE.Group();
+            lantern.position.set(x, 0.12, z);
+
+            const petalMat = new THREE.MeshStandardMaterial({
+                color: 0xffc8dd, emissive: 0xff6b6b, emissiveIntensity: 0.95, roughness: 0.4
+            });
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.32, 0.28, 0.06, 8),
+                new THREE.MeshStandardMaterial({ color: 0x3b261d, roughness: 0.8 })
+            );
+            lantern.add(base);
+
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const p = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 4), petalMat);
+                p.position.set(Math.cos(a) * 0.17, 0.15, Math.sin(a) * 0.17);
+                p.rotation.z = -Math.cos(a) * 0.55;
+                p.rotation.x = Math.sin(a) * 0.55;
+                lantern.add(p);
+            }
+
+            const core = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff3b0 }));
+            core.position.y = 0.18;
+            lantern.add(core);
+
+            if (riverLanterns.length < 14) {
+                const glow = new THREE.PointLight(0xff9e44, 0.95, 7, 2);
+                glow.position.y = 0.35;
+                lantern.add(glow);
+            }
+
+            const ang = Math.random() * Math.PI * 2;
+            lantern.userData = {
+                vx: Math.cos(ang) * (0.16 + Math.random() * 0.16),
+                vz: Math.sin(ang) * (0.16 + Math.random() * 0.16),
+                phase: Math.random() * Math.PI * 2
+            };
+            scene.add(lantern);
+            riverLanterns.push(lantern);
+            spawnWaterRipple(x, z);
+
+            if (riverLanterns.length > 26) {
+                scene.remove(riverLanterns.shift());
+            }
+            if (announce) showToast('已放出一盞祈願河燈 🏮');
+        }
+
+        function buildInitialRiverLanterns() {
+            [[-6, 11], [3, 14], [11, 8], [-12, -4], [7, -11], [15, -6], [-2, -14]].forEach(([x, z]) => {
+                spawnRiverLantern(x, z, false);
+            });
+        }
+
+        // =========================================================================
+        // Atmosphere & Smooth Camera Transitions
+        // =========================================================================
+        function applyAtmosphere(key) {
+            const a = ATMOSPHERES[key];
+            if (!a) return;
+            currentAtmoKey = key;
+
+            scene.background.setHex(a.bg);
+            scene.fog.color.setHex(a.fog);
+            scene.fog.density = a.fogDensity;
+
+            ambientLight.color.setHex(a.ambient);
+            ambientLight.intensity = a.ambientInt;
+            hemiLight.color.setHex(a.hemiSky);
+            hemiLight.groundColor.setHex(a.hemiGround);
+            hemiLight.intensity = a.hemiInt;
+            dirLight.color.setHex(a.dirColor);
+            dirLight.intensity = a.dirInt;
+            dirLight.position.set(...a.dirPos);
+
+            waterMesh.material.color.setHex(a.waterColor);
+            waterMesh.material.emissive.setHex(a.waterEmissive);
+
+            moonGroup.position.set(...a.moonPos);
+            moonGroup.scale.setScalar(a.moonScale);
+            moonMesh.material.color.setHex(a.moonColor);
+            moonHalo.material.color.setHex(a.moonColor);
+            starsPoints.material.opacity = a.starsOpacity;
+
+            palaceLanterns.forEach((l) => {
+                if (l.userData.light) l.userData.light.intensity = a.lanternInt;
+            });
+
+            cloudsGroup.children.forEach((cl) => {
+                cl.children.forEach((p) => {
+                    p.material.color.setHex(a.cloudColor);
+                    p.material.opacity = a.cloudOpacity;
+                });
+            });
+
+            document.getElementById('current-mood-label').textContent = a.name;
+            showToast(`已切換至「${a.name}」`);
+        }
+
+        function transitionCamera(presetKey) {
+            const p = CAM_PRESETS[presetKey];
+            if (!p) return;
+            camTransition = {
+                startPos: camera.position.clone(),
+                endPos: p.pos.clone(),
+                startTarget: controls.target.clone(),
+                endTarget: p.target.clone(),
+                progress: 0
+            };
+            showToast(`視角切換：${p.name}`);
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            c.innerHTML = '';
+            const el = document.createElement('div');
+            el.className = 'ink-glass toast-anim rounded-full px-4 py-1.5 text-xs text-amber-100 whitespace-nowrap';
+            el.textContent = msg;
+            c.appendChild(el);
+        }
+
+        // =========================================================================
+        // Events & UI Binding
+        // =========================================================================
+        function setupEvents() {
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+                camTransition = null; // Cancel auto transition if user drags
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
+                pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+                pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObject(waterMesh);
+                if (hits.length > 0) {
+                    const pt = hits[0].point;
+                    if (Math.hypot(pt.x, pt.z) > 8.2 && Math.hypot(pt.x - 24.8, pt.z - 0.5) > 7.5) {
+                        spawnRiverLantern(pt.x, pt.z, true);
+                    }
+                }
+            });
+        }
+
+        function setupUI() {
+            const toggleBtn = document.getElementById('toggle-panel-btn');
+            const panelBody = document.getElementById('panel-body');
+            const chevron = document.getElementById('panel-chevron');
+            let open = true;
+            toggleBtn.addEventListener('click', () => {
+                open = !open;
+                panelBody.style.display = open ? 'block' : 'none';
+                chevron.style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
+            });
+
+            // Atmosphere buttons
+            const presetBtns = document.querySelectorAll('.preset-btn');
+            presetBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    presetBtns.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    applyAtmosphere(btn.dataset.preset);
+                });
+            });
+
+            // Camera preset buttons
+            const camBtns = document.querySelectorAll('.cam-btn');
+            camBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    camBtns.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    transitionCamera(btn.dataset.cam);
+                });
+            });
+
+            // Sakura Density Slider
+            const densitySlider = document.getElementById('slider-density');
+            const densityLabel = document.getElementById('sakura-density-label');
+            densitySlider.addEventListener('input', (e) => {
+                activePetalCount = parseInt(e.target.value, 10);
+                sakuraInstancedMesh.count = activePetalCount;
+                const tag = activePetalCount < 2000 ? '細雨落櫻' : activePetalCount < 4500 ? '漫天櫻雪' : '暴風櫻吹雪';
+                densityLabel.textContent = `${tag} (${activePetalCount})`;
+            });
+
+            // Wind Speed Slider
+            const windSlider = document.getElementById('slider-wind');
+            const windLabel = document.getElementById('wind-speed-label');
+            windSlider.addEventListener('input', (e) => {
+                windStrength = parseFloat(e.target.value);
+                windLabel.textContent = windStrength < 0.8 ? '輕風徐來' : windStrength < 1.8 ? '微風拂面' : '山風呼嘯';
+            });
+
+            // Lantern, Auto-rotate, Reset
+            document.getElementById('btn-lantern').addEventListener('click', () => {
+                const a = Math.random() * Math.PI * 2;
+                const r = 10 + Math.random() * 9;
+                spawnRiverLantern(Math.cos(a) * r, Math.sin(a) * r, true);
+            });
+
+            const btnAuto = document.getElementById('btn-autorotate');
+            btnAuto.addEventListener('click', () => {
+                controls.autoRotate = !controls.autoRotate;
+                btnAuto.classList.toggle('active', controls.autoRotate);
+                showToast(controls.autoRotate ? '已開啟自動環視' : '已停止自動環視');
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                camBtns.forEach((b) => b.classList.toggle('active', b.dataset.cam === 'overview'));
+                transitionCamera('overview');
+            });
+        }
+
+        // =========================================================================
+        // Main 60 FPS Animation Loop
+        // =========================================================================
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const t = clock.getElapsedTime();
+
+            // 1. Smooth Camera Transition
+            if (camTransition) {
+                camTransition.progress = Math.min(1, camTransition.progress + dt * 1.15);
+                const ease = 1 - Math.pow(1 - camTransition.progress, 3);
+                camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+                controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+                if (camTransition.progress >= 1) camTransition = null;
+            }
+
+            // 2. Animated Lake Waves
+            const wPos = waterGeo.attributes.position;
+            for (let i = 0; i < wPos.count; i++) {
+                const x = wPos.getX(i);
+                const z = wPos.getZ(i);
+                wPos.setY(i, waterBaseY[i] + Math.sin(x * 0.2 + t * 1.1) * 0.065 + Math.cos(z * 0.18 + t * 0.9) * 0.055);
+            }
+            wPos.needsUpdate = true;
+
+            // 3. Swaying Palace Lanterns & Wind Bells
+            palaceLanterns.forEach((l) => {
+                l.rotation.z = Math.sin(t * 1.5 + l.userData.phase) * 0.055 * windStrength;
+                l.rotation.x = Math.cos(t * 1.2 + l.userData.phase) * 0.035 * windStrength;
+            });
+            windBells.forEach((b) => {
+                b.rotation.z = Math.sin(t * 2.8 + b.userData.phase) * 0.12 * windStrength;
+            });
+
+            // 4. Waterfall Animation
+            const wfPos = waterfallParticles.geometry.attributes.position;
+            for (let i = 0; i < waterfallData.length; i++) {
+                let y = wfPos.getY(i) - waterfallData[i].speed * dt;
+                if (y < 0.2) y = 22;
+                wfPos.setY(i, y);
+                wfPos.setZ(i, -23.5 + (22 - y) * 0.18);
+            }
+            wfPos.needsUpdate = true;
+
+            // 5. Massive Real-Time Falling Sakura Petals (InstancedMesh)
+            const gustX = Math.sin(t * 0.45) * 1.2 * windStrength;
+            const gustZ = (0.9 + Math.cos(t * 0.35) * 0.5) * windStrength;
+
+            for (let i = 0; i < activePetalCount; i++) {
+                const p = petalStates[i];
+                if (!p.floating) {
+                    p.x += (p.vx * windStrength + gustX + Math.sin(t * 1.8 + p.phase) * 0.65) * dt;
+                    p.y += p.vy * (0.75 + windStrength * 0.25) * dt;
+                    p.z += (p.vz * windStrength + gustZ + Math.cos(t * 1.5 + p.phase) * 0.5) * dt;
+
+                    p.rx += p.vrx * dt;
+                    p.ry += p.vry * dt;
+                    p.rz += p.vrz * dt;
+
+                    if (p.y <= 0.09) {
+                        p.y = 0.09;
+                        p.floating = true;
+                        p.floatTimer = 3.5 + Math.random() * 4.0;
+                        p.rx = Math.PI / 2;
+                    }
+                } else {
+                    // Gently float on water surface before respawning from Sakura Mountain
+                    p.x += gustX * 0.22 * dt;
+                    p.z += gustZ * 0.22 * dt;
+                    p.floatTimer -= dt;
+                    if (p.floatTimer <= 0) {
+                        p.floating = false;
+                        p.x = (Math.random() - 0.5) * 90;
+                        p.y = 26 + Math.random() * 18;
+                        p.z = -48 + Math.random() * 75;
+                    }
                 }
 
-                cardHtml += `</div>`;
-                container.innerHTML += cardHtml;
-            });
+                // Wrap bounds
+                if (p.x > 55) p.x = -55;
+                if (p.x < -55) p.x = 55;
+                if (p.z > 55) p.z = -50;
 
-            updateScore();
-        }
+                dummy.position.set(p.x, p.y, p.z);
+                dummy.rotation.set(p.rx, p.ry, p.rz);
+                dummy.scale.setScalar(p.scale);
+                dummy.updateMatrix();
+                sakuraInstancedMesh.setMatrixAt(i, dummy.matrix);
+            }
+            sakuraInstancedMesh.instanceMatrix.needsUpdate = true;
 
-        // Option Selection Handler
-        function selectOption(qIdx, optIdx) {
-            userAnswers[qIdx] = optIdx;
-            renderQuiz();
-        }
-
-        // Score Update
-        function updateScore() {
-            let score = 0;
-            userAnswers.forEach((ans, idx) => {
-                if (ans !== null && ans === mcQuestions[idx].correct) {
-                    score++;
+            // 6. Floating River Lanterns & Expanding Water Ripples
+            riverLanterns.forEach((rl) => {
+                const d = rl.userData;
+                rl.position.x += d.vx * dt;
+                rl.position.z += d.vz * dt;
+                rl.position.y = 0.12 + Math.sin(t * 2.0 + d.phase) * 0.04;
+                rl.rotation.y += 0.22 * dt;
+                if (Math.hypot(rl.position.x, rl.position.z) > 40) {
+                    d.vx *= -1; d.vz *= -1;
                 }
             });
 
-            document.getElementById('score-display').innerText = `${score} / ${mcQuestions.length}`;
-        }
+            for (let i = waterRipples.length - 1; i >= 0; i--) {
+                const r = waterRipples[i];
+                r.userData.age += dt;
+                const s = 1 + r.userData.age * 4.5;
+                r.scale.set(s, s, 1);
+                r.material.opacity = Math.max(0, 0.75 * (1 - r.userData.age / 1.8));
+                if (r.userData.age >= 1.8) {
+                    scene.remove(r);
+                    waterRipples.splice(i, 1);
+                }
+            }
 
-        // Reset Quiz
-        function resetQuiz() {
-            userAnswers = new Array(mcQuestions.length).fill(null);
-            renderQuiz();
-        }
-
-        // Toggle Short Answer Visiblity
-        function toggleAnswer(ansId) {
-            const el = document.getElementById(ansId);
-            el.classList.toggle('hidden');
-        }
-
-        // Interactive Self-Scoring for Essay
-        function updateSelfScore() {
-            const checkboxes = document.querySelectorAll('.self-score-cb');
-            let score = 0;
-            checkboxes.forEach(cb => {
-                if (cb.checked) score++;
+            // 7. Drifting Mist Clouds
+            cloudsGroup.children.forEach((cl) => {
+                cl.userData.angle += cl.userData.speed * dt;
+                cl.position.x = Math.cos(cl.userData.angle) * cl.userData.dist;
+                cl.position.z = Math.sin(cl.userData.angle) * cl.userData.dist;
             });
-            document.getElementById('self-score-display').innerText = `${score} / 35 分`;
+
+            controls.update();
+            renderer.render(scene, camera);
         }
 
-        // Initialize on Load
-        window.onload = function() {
-            renderQuiz();
-        };
+        window.addEventListener('load', init);
     </script>
 </body>
 </html>
